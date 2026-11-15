@@ -17,7 +17,16 @@
 ## Ce qui a changé par rapport à l'appli d'origine
 
 - `config.js` : mode local, pas de progression embarquée, `langs: ['en']`.
-- `app.js` : `APP_LANGS` (langues actives) filtre l'accueil, les quotidiennes, les objectifs, les badges et la révision.
+- `js/lang.js` : `APP_LANGS` (langues actives), utilisé dans `js/` pour filtrer l'accueil, les quotidiennes, les objectifs, les badges et la révision.
 - `courses/en.js` : sections « Tes erreurs fossiles » (5 unités) et « Factoring et onboarding » (6 unités, accès libre) en tête ; les unités C1+ / C2 et « Perso » de l'auteur sont retirées.
-- `courses/feedback_en_connors.js` : les 88 fiches des nouvelles unités.
-- `app.js` : paquet `ENGLISH` et journal vidés, 16 phrases de prononciation ciblées, histoire « The Kickoff Call ».
+- `courses/feedback_en_connors.js` : les fiches des nouvelles unités et des mots ajoutés.
+- `js/data-en.js` (paquet `ENGLISH`) et `js/journal.js` (journal) : vidés, puis remplis par mes ajouts.
+- `js/en-oral.js` : phrases de prononciation ciblées ; `js/stories.js` : histoire « The Kickoff Call ».
+- `index.html` : `courses/plan_c1.js` (programme C1 de l'auteur) n'est pas chargé.
+- `tests/run.js` : ne teste que les langues actives.
+
+## Récupérer les mises à jour de l'auteur
+
+`git fetch` du dépôt d'origine, fusion, puis rejouer les réglages ci-dessus sur les fichiers qu'il a modifiés
+et lancer `node tests/run.js` avant de pousser. Dernière récupération : 15/11/2026 (design pop, mode sombre,
+statistiques en tableau de bord, `app.js` découpé en `js/`, tests automatiques).

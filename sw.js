@@ -1,12 +1,37 @@
 // ¡Aprende! Service Worker v15 — stale-while-revalidate for instant updates
-const CACHE_NAME = 'aprende-v2';
+const CACHE_NAME = 'aprende-c3';
 const ASSETS = [
   './',
   'index.html',
   'style.css',
   'config.js',
   'sync.js',
-  'app.js',
+  'js/progress-embedded.js',
+  'js/lang.js',
+  'js/data-ln.js',
+  'js/data-en.js',
+  'js/en-oral.js',
+  'js/data-es.js',
+  'js/core.js',
+  'js/games-basic.js',
+  'js/conjugation.js',
+  'js/journal.js',
+  'js/games-memory.js',
+  'js/games-words.js',
+  'js/sessions.js',
+  'js/backup.js',
+  'js/srs.js',
+  'js/stats.js',
+  'js/fx.js',
+  'js/course.js',
+  'js/rpg.js',
+  'js/features.js',
+  'js/stories.js',
+  'js/conj-trainer.js',
+  'js/init.js',
+  'js/sfx.js',
+  'js/settings.js',
+  'js/plan-c1.js',
   'courses/es.js',
   'courses/ln.js',
   'courses/en.js',
@@ -22,7 +47,10 @@ const ASSETS = [
   'courses/feedback_es_deck3.js',
   'courses/feedback_ln_deck.js',
   'audio/manifest.js',
-  'manifest.json'
+  'manifest.json',
+  'img/wall-en.jpg',
+  'img/wall-es-dark.jpg',
+  'img/wall-es-light.jpg'
 ];
 
 self.addEventListener('install', e => {

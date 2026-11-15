@@ -17,8 +17,11 @@
 <title>¡Aprende! — Langues Interactives</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Poppins:wght@500;600;700;800&family=Unbounded:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>try{var _t=localStorage.getItem("aprende_theme")||"auto";if(_t==="dark"||(_t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("pre-dark")}catch(e){}</script>
 </head>
-<body>
+<body class="pop">
+<div id="fx-wall" aria-hidden="true"></div>
+<script>try{if(document.documentElement.classList.contains("pre-dark"))document.body.classList.add("dark");if(localStorage.getItem("aprende_veil")==="0")document.body.classList.add("noveil");if(localStorage.getItem("aprende_wall")!=="0")document.body.classList.add("wall")}catch(e){}</script>
 <button id="desktop-toggle" onclick="toggleDesktopMode()" title="Basculer entre mode mobile et desktop">
   <span id="desktop-toggle-icon">🖥️</span>
   <span id="desktop-toggle-label">Desktop</span>
@@ -105,9 +108,10 @@
     <span class="st" title="Points de vie">❤️ <span id="pth-hp">50</span></span>
     <span class="st" title="Niveau" onclick="openHero()" style="cursor:pointer">⭐ <span id="pth-lvl">1</span></span>
   </div>
+  <div id="c1-widget"></div>
   <div id="dg-widget"></div>
   <div class="pth-chips" style="display:flex;gap:8px;padding:8px 16px;overflow-x:auto;flex-shrink:0">
-    <button onclick="openFCSwipe()" class="gbtn" style="font-size:.82rem;padding:6px 14px;border-radius:20px;background:var(--accent2);white-space:nowrap">🃏 Flashcards</button>
+    <button onclick="openFCSwipe()" class="gbtn" style="font-size:.82rem;padding:6px 14px;border-radius:20px;background:#ff8c42;color:#fff;white-space:nowrap">🃏 Flashcards</button>
     <button onclick="openBadges()" class="gbtn" style="font-size:.82rem;padding:6px 14px;border-radius:20px;background:#9b59b6;white-space:nowrap">🏅 Badges</button>
     <button onclick="openStories()" class="gbtn" style="font-size:.82rem;padding:6px 14px;border-radius:20px;background:#e67e22;white-space:nowrap">📖 Stories</button>
   </div>
@@ -598,14 +602,13 @@
 <div class="screen lesson-screen" id="screen-stats">
   <div class="game-header" style="max-width:720px">
     <button class="back-btn" onclick="goHome()">← Retour</button>
-    <div class="game-title-bar"><h2>📊 Statistiques</h2></div>
+    <div class="game-title-bar"><h2>📊 Tableau de bord</h2></div>
   </div>
   <div style="width:100%;max-width:720px">
     <div class="stx-tabs">
       <button class="stx-tab" data-lang="es" onclick="statsSetLang('es')">🇪🇸 Espagnol</button>
       <button class="stx-tab" data-lang="ln" onclick="statsSetLang('ln')">🇨🇩 Lingala</button>
       <button class="stx-tab" data-lang="en" onclick="statsSetLang('en')">🇬🇧 Anglais</button>
-      <button class="stx-tab" style="margin-left:auto" onclick="openSRS(statsLang)">🧠 Réviser</button>
     </div>
     <div id="stats-content"></div>
   </div>
@@ -856,6 +859,7 @@
     <div class="stat"><div class="stat-val" id="en-stat-score">0</div><div class="stat-lbl">XP</div></div>
     <div class="stat"><div class="stat-val" id="en-stat-mastered">0</div><div class="stat-lbl">Maîtrisés</div></div>
   </div>
+  <div id="c1-widget-en" style="width:100%;max-width:800px"></div>
   <div class="games-grid" style="max-width:800px">
     <div class="game-card" style="--card-color:#ffd60a;--card-glow:radial-gradient(circle at 50% 0%,#ffd60a,transparent 70%)" onclick="startENGame('flashcard')">
       <span class="card-icon">🃏</span>
@@ -1581,6 +1585,31 @@
 <script src="audio/manifest.js"></script>
 
 <!-- Main app (boots after auth) -->
-<script src="app.js"></script>
+<script src="js/progress-embedded.js"></script>
+<script src="js/lang.js"></script>
+<script src="js/data-ln.js"></script>
+<script src="js/data-en.js"></script>
+<script src="js/en-oral.js"></script>
+<script src="js/data-es.js"></script>
+<script src="js/core.js"></script>
+<script src="js/games-basic.js"></script>
+<script src="js/conjugation.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/games-memory.js"></script>
+<script src="js/games-words.js"></script>
+<script src="js/sessions.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/srs.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/course.js"></script>
+<script src="js/rpg.js"></script>
+<script src="js/features.js"></script>
+<script src="js/stories.js"></script>
+<script src="js/conj-trainer.js"></script>
+<script src="js/init.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/plan-c1.js"></script>
 </body>
 </html>
