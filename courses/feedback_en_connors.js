@@ -1955,3 +1955,1984 @@ Object.assign(CRS_FB.en, {
   "tip": "Nom + OF, verbe sans rien : a breach OF contract / they breached THE contract. Son : i long, « briitch »."
  }
 });
+// Section « Grammaire »
+Object.assign(CRS_FB.en, {
+ "I was working when": {
+  "err": [
+   [
+    "I worked when",
+    "L'action en cours se met en -ing : I WAS WORKING when."
+   ],
+   [
+    "I was work when",
+    "was + verbe en -ING."
+   ],
+   [
+    "I was working when the alarm was going off",
+    "L'action qui coupe est au prétérit : went off."
+   ]
+  ],
+  "tip": "Action longue en -ing, action qui coupe au prétérit."
+ },
+ "while I was waiting": {
+  "alt": [
+   [
+    "as I was waiting"
+   ]
+  ],
+  "err": [
+   [
+    "while I waited",
+    "Possible, mais pour planter le décor : while I WAS WAITING."
+   ],
+   [
+    "during I was waiting",
+    "during + nom (during the meeting). Devant un verbe : while."
+   ],
+   [
+    "while I was wait",
+    "was + -ING."
+   ]
+  ],
+  "tip": "during + nom / while + sujet + verbe."
+ },
+ "did you send it?": {
+  "err": [
+   [
+    "did you sent it?",
+    "Après did, verbe nu : did you SEND."
+   ],
+   [
+    "you sent it?",
+    "À l'écrit, pose la question avec did."
+   ],
+   [
+    "have you send it?",
+    "have + participe : have you SENT it. Avec un moment passé précis : did you send it."
+   ]
+  ]
+ },
+ "I didn't receive it": {
+  "alt": [
+   [
+    "I haven't received it",
+    "si tu l'attends encore"
+   ],
+   [
+    "I did not receive it"
+   ]
+  ],
+  "err": [
+   [
+    "I didn't received it",
+    "Après didn't, verbe nu : receive."
+   ],
+   [
+    "I not received it",
+    "Négation au prétérit : didn't + verbe."
+   ],
+   [
+    "I haven't receive it",
+    "haven't + participe : haven't RECEIVED."
+   ]
+  ]
+ },
+ "we were discussing": {
+  "alt": [
+   [
+    "we were talking about"
+   ]
+  ],
+  "err": [
+   [
+    "we were discussing about",
+    "discuss sans préposition : discuss THE LIMIT."
+   ],
+   [
+    "we discussed about",
+    "discuss sans « about »."
+   ],
+   [
+    "we were discuss",
+    "were + -ING."
+   ]
+  ],
+  "tip": "discuss something, talk ABOUT something."
+ },
+ "what were you doing?": {
+  "err": [
+   [
+    "what did you do?",
+    "what did you do = qu'as-tu fait (ensuite). En cours à ce moment-là : what WERE you DOING."
+   ],
+   [
+    "what you were doing?",
+    "Inversion dans la question : what WERE YOU doing."
+   ],
+   [
+    "what were you do?",
+    "were + -ING."
+   ]
+  ]
+ },
+ "as soon as I arrived": {
+  "alt": [
+   [
+    "the moment I arrived"
+   ],
+   [
+    "once I arrived"
+   ]
+  ],
+  "err": [
+   [
+    "as soon as I was arriving",
+    "Action ponctuelle → prétérit : arrived."
+   ],
+   [
+    "as soon I arrived",
+    "as soon AS."
+   ],
+   [
+    "since I arrived",
+    "since = depuis. Dès que = as soon as."
+   ]
+  ]
+ },
+ "it happened": {
+  "alt": [
+   [
+    "it occurred",
+    "formel"
+   ]
+  ],
+  "err": [
+   [
+    "it arrived",
+    "Faux-ami : arrive = arriver quelque part. Un événement : happen."
+   ],
+   [
+    "it has happened last month",
+    "Moment passé précis → prétérit : it happened."
+   ],
+   [
+    "it was happened",
+    "happen n'a pas de passif : it happened."
+   ]
+  ],
+  "tip": "What happened? = Que s'est-il passé ?"
+ },
+ "on Monday": {
+  "alt": [
+   [
+    "this Monday"
+   ],
+   [
+    "next Monday",
+    "sans préposition"
+   ]
+  ],
+  "err": [
+   [
+    "Monday",
+    "L'anglais met ON devant un jour : on Monday."
+   ],
+   [
+    "the Monday",
+    "Pas d'article : on Monday."
+   ],
+   [
+    "in Monday",
+    "Un jour → ON."
+   ],
+   [
+    "on monday",
+    "Majuscule aux jours."
+   ]
+  ],
+  "tip": "on Mondays = tous les lundis."
+ },
+ "in March": {
+  "err": [
+   [
+    "on March",
+    "Un mois → IN. (ON avec la date complète : on March 3.)"
+   ],
+   [
+    "at March",
+    "Un mois → IN."
+   ],
+   [
+    "in march",
+    "Majuscule aux mois."
+   ]
+  ],
+  "tip": "in March, mais on March 3."
+ },
+ "at 3 p.m.": {
+  "alt": [
+   [
+    "at three o'clock"
+   ],
+   [
+    "at 3 in the afternoon"
+   ]
+  ],
+  "err": [
+   [
+    "at 15h",
+    "L'anglais américain compte sur 12 heures : 3 p.m."
+   ],
+   [
+    "at 15 o'clock",
+    "o'clock ne va que de 1 à 12 : at 3 p.m."
+   ],
+   [
+    "on 3 p.m.",
+    "Une heure → AT."
+   ]
+  ],
+  "tip": "Précise le fuseau avec un client étranger : 3 p.m. Paris time, 9 a.m. Eastern."
+ },
+ "in the morning": {
+  "err": [
+   [
+    "the morning",
+    "Il faut IN : in the morning."
+   ],
+   [
+    "at the morning",
+    "in the morning, in the afternoon, in the evening, mais at night."
+   ],
+   [
+    "on the morning",
+    "in the morning. (ON seulement avec un jour : on Monday morning.)"
+   ]
+  ],
+  "tip": "on Monday morning, sans « the »."
+ },
+ "at night": {
+  "alt": [
+   [
+    "overnight",
+    "pendant la nuit, d'un jour au lendemain"
+   ]
+  ],
+  "err": [
+   [
+    "in the night",
+    "in the night = au cours d'une nuit précise. En général : at night."
+   ],
+   [
+    "the night",
+    "at night."
+   ],
+   [
+    "at the night",
+    "Pas d'article : at night."
+   ]
+  ]
+ },
+ "on the weekend": {
+  "alt": [
+   [
+    "at the weekend",
+    "UK"
+   ],
+   [
+    "on weekends",
+    "habitude"
+   ],
+   [
+    "over the weekend",
+    "d'ici lundi"
+   ]
+  ],
+  "err": [
+   [
+    "in the weekend",
+    "US : ON the weekend. UK : at the weekend. Jamais « in »."
+   ],
+   [
+    "the weekend",
+    "Il faut la préposition : on the weekend."
+   ],
+   [
+    "during the week-end",
+    "Possible, mais on dit on the weekend. Et weekend s'écrit en un mot."
+   ]
+  ]
+ },
+ "on the train": {
+  "err": [
+   [
+    "in the train",
+    "Transports où l'on peut marcher (train, bus, plane) → ON. Voiture, taxi → in."
+   ],
+   [
+    "at the train",
+    "on the train."
+   ],
+   [
+    "into the train",
+    "into = mouvement d'entrée. Être dedans : on the train."
+   ]
+  ],
+  "tip": "on the train / bus / plane, mais in the car / in a taxi."
+ },
+ "in two weeks": {
+  "alt": [
+   [
+    "in two weeks' time"
+   ]
+  ],
+  "err": [
+   [
+    "on two weeks",
+    "Délai futur → IN."
+   ],
+   [
+    "within two weeks",
+    "within = sous deux semaines (au plus tard). in = dans deux semaines."
+   ],
+   [
+    "after two weeks",
+    "Pour « dans deux semaines » à partir d'aujourd'hui : in two weeks."
+   ],
+   [
+    "in two week",
+    "Pluriel : weeks."
+   ]
+  ],
+  "tip": "in two weeks = dans ; within two weeks = sous ; two weeks ago = il y a."
+ },
+ "I've already sent it": {
+  "alt": [
+   [
+    "I already sent it",
+    "US, oral"
+   ],
+   [
+    "I've sent it already"
+   ]
+  ],
+  "err": [
+   [
+    "I already sent it",
+    "Courant à l'oral aux États-Unis, mais la forme sûre est I'VE already sent it."
+   ],
+   [
+    "I've already send it",
+    "have + PARTICIPE : sent."
+   ],
+   [
+    "I've sent it already yesterday",
+    "Avec yesterday → prétérit : I sent it yesterday."
+   ]
+  ],
+  "tip": "already se place entre have et le participe."
+ },
+ "have you ever worked": {
+  "err": [
+   [
+    "did you ever work",
+    "Expérience sans date → present perfect : HAVE you ever worked."
+   ],
+   [
+    "have you already worked",
+    "« déjà » dans une question d'expérience = EVER."
+   ],
+   [
+    "have you ever work",
+    "have + participe : worked."
+   ]
+  ],
+  "tip": "ever dans la question, never dans la réponse : I've never worked with one."
+ },
+ "I sent it yesterday": {
+  "err": [
+   [
+    "I have sent it yesterday",
+    "LE piège français. yesterday = moment fini → prétérit : I SENT it."
+   ],
+   [
+    "I sended it yesterday",
+    "send est irrégulier : send, sent, sent."
+   ],
+   [
+    "I send it yesterday",
+    "Passé : sent."
+   ]
+  ],
+  "tip": "Tu peux répondre à « quand ? » → prétérit."
+ },
+ "we haven't received it yet": {
+  "alt": [
+   [
+    "we still haven't received it",
+    "avec une pointe d'impatience"
+   ]
+  ],
+  "err": [
+   [
+    "we didn't receive it yet",
+    "yet appelle le present perfect : we HAVEN'T RECEIVED it yet."
+   ],
+   [
+    "we haven't received it already",
+    "Dans une négation : YET, pas already."
+   ],
+   [
+    "we haven't yet receive it",
+    "haven't + participe : received. Et yet se place à la fin."
+   ],
+   [
+    "we still not received it",
+    "we still haven't received it."
+   ]
+  ]
+ },
+ "I've just finished": {
+  "alt": [
+   [
+    "I just finished",
+    "US, oral"
+   ]
+  ],
+  "err": [
+   [
+    "I come to finish",
+    "Calque de « je viens de ». En anglais : I've JUST finished."
+   ],
+   [
+    "I just have finished",
+    "just se place entre have et le participe."
+   ],
+   [
+    "I've just finish",
+    "have + participe : finished."
+   ]
+  ],
+  "tip": "« venir de » + verbe = have just + participe."
+ },
+ "so far": {
+  "alt": [
+   [
+    "up to now"
+   ],
+   [
+    "to date",
+    "formel"
+   ]
+  ],
+  "err": [
+   [
+    "until now",
+    "until now sous-entend que ça vient de changer. Bilan provisoire : so far."
+   ],
+   [
+    "for the moment",
+    "Compris. Pour un bilan chiffré : so far."
+   ],
+   [
+    "so far we onboarded",
+    "so far → present perfect : we'VE onboarded."
+   ]
+  ],
+  "tip": "« So far, so good » = jusqu'ici tout va bien."
+ },
+ "it has increased": {
+  "alt": [
+   [
+    "it has gone up"
+   ],
+   [
+    "it has risen"
+   ]
+  ],
+  "err": [
+   [
+    "it increased since June",
+    "since → present perfect : it HAS increased."
+   ],
+   [
+    "it has increase",
+    "has + participe : increased."
+   ],
+   [
+    "it is increased",
+    "Ce n'est pas un passif : it HAS increased."
+   ]
+  ]
+ },
+ "we signed last year": {
+  "err": [
+   [
+    "we have signed last year",
+    "last year = moment fini → prétérit : we SIGNED."
+   ],
+   [
+    "we signed the last year",
+    "Pas de « the » : last year."
+   ],
+   [
+    "we did sign last year",
+    "Sans insistance : we signed."
+   ]
+  ],
+  "tip": "last + période → toujours le prétérit."
+ },
+ "for two years": {
+  "err": [
+   [
+    "since two years",
+    "LE piège français. Une durée → FOR. since = point de départ."
+   ],
+   [
+    "during two years",
+    "during + nom d'événement (during the meeting). Une durée chiffrée : for."
+   ],
+   [
+    "for two year",
+    "Pluriel : years."
+   ]
+  ],
+  "tip": "for + combien de temps. since + depuis quand."
+ },
+ "since 2022": {
+  "err": [
+   [
+    "from 2022",
+    "Jusqu'à maintenant : SINCE 2022. (from… to… pour une période fermée.)"
+   ],
+   [
+    "for 2022",
+    "Une date = point de départ → since."
+   ],
+   [
+    "I am with the company since 2022",
+    "since → present perfect : I'VE BEEN."
+   ]
+  ],
+  "tip": "Le verbe devant since est au present perfect."
+ },
+ "two years ago": {
+  "err": [
+   [
+    "there is two years",
+    "Calque de « il y a ». two years AGO."
+   ],
+   [
+    "ago two years",
+    "ago se place APRÈS la durée."
+   ],
+   [
+    "before two years",
+    "two years ago."
+   ],
+   [
+    "I have started two years ago",
+    "ago → prétérit : I started."
+   ]
+  ],
+  "tip": "ago va toujours avec le prétérit."
+ },
+ "I've been working here since": {
+  "alt": [
+   [
+    "I've worked here since"
+   ]
+  ],
+  "err": [
+   [
+    "I work here since",
+    "Présent interdit avec since : I'VE BEEN WORKING / I'VE WORKED."
+   ],
+   [
+    "I am working here since",
+    "I've been working."
+   ],
+   [
+    "I've been work here since",
+    "have been + -ING."
+   ]
+  ],
+  "tip": "Français : présent + depuis. Anglais : present perfect + since / for."
+ },
+ "how long have you been": {
+  "alt": [
+   [
+    "how long have you worked"
+   ]
+  ],
+  "err": [
+   [
+    "since how long are you",
+    "Calque. HOW LONG HAVE you BEEN."
+   ],
+   [
+    "how long are you",
+    "how long are you here? = pour combien de temps (futur). Depuis : how long HAVE you BEEN."
+   ],
+   [
+    "since when are you",
+    "how long have you been."
+   ],
+   [
+    "how much time have you been",
+    "how long."
+   ]
+  ]
+ },
+ "for a long time": {
+  "alt": [
+   [
+    "in a long time",
+    "dans une négation, US"
+   ],
+   [
+    "for ages",
+    "familier"
+   ]
+  ],
+  "err": [
+   [
+    "since a long time",
+    "Une durée → FOR a long time."
+   ],
+   [
+    "since long time",
+    "for a long time."
+   ],
+   [
+    "for long time",
+    "Il faut l'article : for A long time."
+   ]
+  ]
+ },
+ "since I joined": {
+  "err": [
+   [
+    "since I have joined",
+    "Après since, l'événement de départ est au prétérit : since I JOINED."
+   ],
+   [
+    "since that I joined",
+    "Pas de « that » : since I joined."
+   ],
+   [
+    "since I join",
+    "Prétérit : joined."
+   ]
+  ],
+  "tip": "Principale au present perfect, since + prétérit."
+ },
+ "it's been a while": {
+  "alt": [
+   [
+    "it's been a long time"
+   ],
+   [
+    "it's been ages",
+    "familier"
+   ]
+  ],
+  "err": [
+   [
+    "it makes a while",
+    "Calque de « ça fait ». IT'S BEEN a while."
+   ],
+   [
+    "it does a while",
+    "it's been a while."
+   ],
+   [
+    "it's a while",
+    "it's BEEN a while (= it has been)."
+   ],
+   [
+    "it's been a while that",
+    "it's been a while SINCE."
+   ]
+  ],
+  "tip": "Bonne ouverture de small talk : « It's been a while! How have you been? »"
+ },
+ "if you send it today": {
+  "err": [
+   [
+    "if you will send it today",
+    "Jamais will après if : if you SEND."
+   ],
+   [
+    "if you would send it today",
+    "Pas de would après if."
+   ],
+   [
+    "if you sent it today",
+    "if you sent = hypothèse peu probable. Possibilité réelle : if you send."
+   ]
+  ],
+  "tip": "if + présent, will + verbe."
+ },
+ "if I were you": {
+  "alt": [
+   [
+    "if I was you",
+    "oral"
+   ],
+   [
+    "in your shoes",
+    "If I were in your shoes"
+   ]
+  ],
+  "err": [
+   [
+    "if I was you",
+    "Courant à l'oral, mais la forme soignée est if I WERE you."
+   ],
+   [
+    "if I am you",
+    "Imaginaire → if I were."
+   ],
+   [
+    "at your place",
+    "Calque de « à ta place ». If I were you."
+   ],
+   [
+    "if I would be you",
+    "Pas de would après if."
+   ]
+  ],
+  "tip": "La formule standard pour donner un conseil : If I were you, I'd…"
+ },
+ "if we had more time": {
+  "err": [
+   [
+    "if we would have more time",
+    "Pas de would après if : if we HAD."
+   ],
+   [
+    "if we have more time",
+    "Hypothèse imaginaire → prétérit : had."
+   ],
+   [
+    "if we had more of time",
+    "more time, sans « of »."
+   ]
+  ],
+  "tip": "if + prétérit, would + verbe."
+ },
+ "if she had replied": {
+  "alt": [
+   [
+    "had she replied",
+    "formel"
+   ],
+   [
+    "if she had answered"
+   ]
+  ],
+  "err": [
+   [
+    "if she would have replied",
+    "Pas de would après if : if she HAD REPLIED."
+   ],
+   [
+    "if she replied",
+    "if she replied = si elle répondait (maintenant). Regret passé : if she had replied."
+   ],
+   [
+    "if she had reply",
+    "had + participe : replied."
+   ],
+   [
+    "if she has replied",
+    "had replied."
+   ]
+  ],
+  "tip": "if + had + participe, would have + participe."
+ },
+ "unless": {
+  "alt": [
+   [
+    "if… not"
+   ]
+  ],
+  "err": [
+   [
+    "unless IT doesn't confirm",
+    "unless contient déjà la négation : unless IT CONFIRMS."
+   ],
+   [
+    "at least that",
+    "Calque de « à moins que ». unless."
+   ],
+   [
+    "except if",
+    "Compris, mais on dit unless."
+   ],
+   [
+    "unless that",
+    "Pas de « that »."
+   ]
+  ],
+  "tip": "unless = if… not."
+ },
+ "provided that": {
+  "alt": [
+   [
+    "providing that"
+   ],
+   [
+    "on condition that"
+   ],
+   [
+    "as long as",
+    "oral"
+   ]
+  ],
+  "err": [
+   [
+    "at condition that",
+    "Calque de « à condition que ». provided that."
+   ],
+   [
+    "provided that the limit will not be exceeded",
+    "Pas de will : présent."
+   ],
+   [
+    "provide that",
+    "providED that."
+   ],
+   [
+    "in condition that",
+    "ON condition that, ou provided that."
+   ]
+  ],
+  "tip": "Formule de contrat. À l'oral : as long as."
+ },
+ "in case": {
+  "alt": [
+   [
+    "just in case"
+   ]
+  ],
+  "err": [
+   [
+    "in the case where",
+    "Calque. in case."
+   ],
+   [
+    "in case you would need",
+    "Pas de would : in case you NEED."
+   ],
+   [
+    "in case of you need",
+    "in case + sujet + verbe. (in case OF + nom : in case of fire.)"
+   ],
+   [
+    "at the case",
+    "in case."
+   ]
+  ],
+  "tip": "in case = par précaution. « Just in case » = au cas où, on ne sait jamais."
+ },
+ "I would have called": {
+  "alt": [
+   [
+    "I would've called"
+   ],
+   [
+    "I'd have called"
+   ]
+  ],
+  "err": [
+   [
+    "I would called",
+    "would HAVE + participe."
+   ],
+   [
+    "I would have call",
+    "would have + participe : called."
+   ],
+   [
+    "I will have called",
+    "will have = futur antérieur. Regret : would have."
+   ],
+   [
+    "I had called",
+    "I had called = j'avais appelé."
+   ]
+  ],
+  "tip": "À l'oral : « I would've called » (« WOU-dev »)."
+ },
+ "she said she would call": {
+  "alt": [
+   [
+    "she said she'd call"
+   ],
+   [
+    "she told me she would call"
+   ]
+  ],
+  "err": [
+   [
+    "she said she will call",
+    "Après said, will recule : WOULD."
+   ],
+   [
+    "she said me she would call",
+    "say sans personne. Avec la personne : she TOLD me."
+   ],
+   [
+    "she said she would called",
+    "would + verbe nu : call."
+   ]
+  ]
+ },
+ "he asked me if": {
+  "alt": [
+   [
+    "he asked me whether"
+   ]
+  ],
+  "err": [
+   [
+    "he demanded me if",
+    "Faux-ami : demand = exiger. Demander = ASK."
+   ],
+   [
+    "he asked to me if",
+    "ask + personne, sans « to » : asked ME."
+   ],
+   [
+    "he asked me if could we raise",
+    "Ordre normal : if WE COULD raise."
+   ],
+   [
+    "he asked me that",
+    "Question oui / non → if / whether."
+   ]
+  ],
+  "tip": "demand = exiger. ask = demander."
+ },
+ "they told us to wait": {
+  "alt": [
+   [
+    "they asked us to wait",
+    "plus poli"
+   ]
+  ],
+  "err": [
+   [
+    "they said us to wait",
+    "say ne prend pas la personne : they TOLD us."
+   ],
+   [
+    "they told us wait",
+    "tell + personne + TO + verbe."
+   ],
+   [
+    "they told us that we wait",
+    "Pour une consigne : told us TO wait."
+   ],
+   [
+    "they told to us to wait",
+    "Pas de « to » avant la personne."
+   ]
+  ]
+ },
+ "he asked where the file was": {
+  "err": [
+   [
+    "he asked where was the file",
+    "Question rapportée : ordre SUJET + VERBE : where the file WAS."
+   ],
+   [
+    "he asked where is the file",
+    "Ordre normal et temps reculé : where the file was."
+   ],
+   [
+    "he asked where did the file was",
+    "Pas de do / did dans une question rapportée."
+   ]
+  ],
+  "tip": "Même règle pour être poli : « Could you tell me where the file is? »"
+ },
+ "she said she had sent it": {
+  "alt": [
+   [
+    "she said she'd sent it"
+   ]
+  ],
+  "err": [
+   [
+    "she said she has sent it",
+    "Après said, le present perfect recule : HAD sent."
+   ],
+   [
+    "she said she had send it",
+    "had + participe : sent."
+   ],
+   [
+    "she said she sent it yesterday",
+    "Dans le rapport, yesterday devient the day before."
+   ]
+  ],
+  "tip": "yesterday → the day before ; tomorrow → the next day."
+ },
+ "I was told that": {
+  "alt": [
+   [
+    "I've been told that"
+   ],
+   [
+    "they told me that"
+   ],
+   [
+    "someone told me that"
+   ]
+  ],
+  "err": [
+   [
+    "one told me that",
+    "Le « on » français se rend par le passif : I WAS TOLD."
+   ],
+   [
+    "I was said that",
+    "say ne s'emploie pas ainsi : I was TOLD."
+   ],
+   [
+    "it was told me that",
+    "I was told that."
+   ],
+   [
+    "I have been tell that",
+    "I was told / I've been told."
+   ]
+  ],
+  "tip": "Utile pour rapporter sans nommer la source."
+ },
+ "he wanted to know whether": {
+  "alt": [
+   [
+    "he wanted to know if"
+   ],
+   [
+    "he asked whether"
+   ]
+  ],
+  "err": [
+   [
+    "he wanted to know if would the debtors be notified",
+    "Ordre normal : whether THE DEBTORS WOULD be notified."
+   ],
+   [
+    "he wanted know whether",
+    "want TO know."
+   ],
+   [
+    "he wanted to know that",
+    "Question oui / non → whether / if."
+   ],
+   [
+    "he wanted to know weather",
+    "weather = la météo. Ici : whether."
+   ]
+  ],
+  "tip": "whether = if, en plus soigné ; obligatoire devant « or not »."
+ },
+ "she mentioned that": {
+  "alt": [
+   [
+    "she pointed out that"
+   ],
+   [
+    "she noted that"
+   ]
+  ],
+  "err": [
+   [
+    "she mentioned me that",
+    "mention ne prend pas la personne directement : mentioned (TO me) that."
+   ],
+   [
+    "she mentioned about",
+    "mention sans « about » : she mentioned the delay."
+   ],
+   [
+    "she mentionned that",
+    "Un seul N : mentioned."
+   ],
+   [
+    "she precised that",
+    "« precise » n'est pas un verbe. she mentioned / specified / pointed out."
+   ]
+  ],
+  "tip": "Autres verbes de rapport : pointed out (a fait remarquer), confirmed, explained, added."
+ },
+ "could you send": {
+  "alt": [
+   [
+    "can you send",
+    "plus direct"
+   ],
+   [
+    "would you mind sending",
+    "très poli"
+   ]
+  ],
+  "err": [
+   [
+    "can you to send",
+    "Modal + verbe nu : could you SEND."
+   ],
+   [
+    "could you sending",
+    "Verbe nu : send."
+   ],
+   [
+    "could you send to me the report",
+    "send ME the report (ou send the report to me)."
+   ],
+   [
+    "I ask you to send",
+    "Trop sec. Could you send… ?"
+   ]
+  ],
+  "tip": "Échelle : Can you (direct) → Could you (poli) → Would you mind sending (très poli)."
+ },
+ "you should check": {
+  "alt": [
+   [
+    "you ought to check",
+    "soutenu"
+   ],
+   [
+    "you'd better check",
+    "insistant"
+   ]
+  ],
+  "err": [
+   [
+    "you should to check",
+    "Pas de « to » après should."
+   ],
+   [
+    "you would check",
+    "would = conditionnel. Conseil : should."
+   ],
+   [
+    "you must check",
+    "must = obligation. Un conseil : should."
+   ]
+  ],
+  "tip": "Passé : you should have checked = tu aurais dû vérifier."
+ },
+ "we have to comply": {
+  "alt": [
+   [
+    "we must comply"
+   ],
+   [
+    "we need to comply"
+   ]
+  ],
+  "err": [
+   [
+    "we must to comply",
+    "must sans « to » : we must comply / we HAVE TO comply."
+   ],
+   [
+    "we have comply",
+    "have TO + verbe."
+   ],
+   [
+    "we have to comply to",
+    "comply WITH."
+   ],
+   [
+    "we have to conform us",
+    "Calque. comply with."
+   ]
+  ],
+  "tip": "À l'oral, have to se prononce « HAF-teu »."
+ },
+ "you don't have to sign": {
+  "alt": [
+   [
+    "you don't need to sign"
+   ],
+   [
+    "you needn't sign",
+    "UK"
+   ]
+  ],
+  "err": [
+   [
+    "you mustn't sign",
+    "Contresens : mustn't = interdit. Pas obligé = DON'T HAVE TO."
+   ],
+   [
+    "you haven't to sign",
+    "Négation avec do : you DON'T have to."
+   ],
+   [
+    "you don't must sign",
+    "you don't have to."
+   ],
+   [
+    "you are not obliged to sign",
+    "Correct mais lourd : you don't have to."
+   ]
+  ],
+  "tip": "Le contresens le plus coûteux en réunion : mustn't (interdit) ≠ don't have to (libre)."
+ },
+ "you must not share": {
+  "alt": [
+   [
+    "you mustn't share"
+   ],
+   [
+    "you can't share",
+    "oral"
+   ]
+  ],
+  "err": [
+   [
+    "you don't have to share",
+    "Contresens : don't have to = pas obligé. Interdit = MUST NOT."
+   ],
+   [
+    "you must not to share",
+    "Pas de « to »."
+   ],
+   [
+    "you don't must share",
+    "you must not."
+   ],
+   [
+    "you have not to share",
+    "you must not."
+   ]
+  ],
+  "tip": "À l'oral, plus souple : « you can't share » ou « please don't share »."
+ },
+ "it might take": {
+  "alt": [
+   [
+    "it may take"
+   ],
+   [
+    "it could take"
+   ]
+  ],
+  "err": [
+   [
+    "it mights take",
+    "Pas de -s aux modaux, même avec it."
+   ],
+   [
+    "it might to take",
+    "Pas de « to »."
+   ],
+   [
+    "it maybe takes",
+    "maybe en tête de phrase (Maybe it will take), ou le modal : it might take."
+   ],
+   [
+    "it can take",
+    "can = c'est possible en général. Ce cas précis, incertain : might."
+   ]
+  ],
+  "tip": "Parfait pour annoncer un retard sans s'engager."
+ },
+ "we may need": {
+  "alt": [
+   [
+    "we might need"
+   ],
+   [
+    "we could need"
+   ]
+  ],
+  "err": [
+   [
+    "we may to need",
+    "Pas de « to »."
+   ],
+   [
+    "we maybe need",
+    "maybe (adverbe) ≠ may (modal) : we MAY need."
+   ],
+   [
+    "we will maybe need",
+    "we may need."
+   ],
+   [
+    "we may be need",
+    "may + verbe nu : need."
+   ]
+  ],
+  "tip": "may = might, un peu plus formel."
+ },
+ "I'd rather wait": {
+  "alt": [
+   [
+    "I would rather wait"
+   ],
+   [
+    "I'd prefer to wait"
+   ]
+  ],
+  "err": [
+   [
+    "I'd rather to wait",
+    "would rather + verbe NU."
+   ],
+   [
+    "I'd rather waiting",
+    "Verbe nu : wait."
+   ],
+   [
+    "I prefer wait",
+    "I prefer TO wait / I'd rather wait."
+   ],
+   [
+    "I rather wait",
+    "Il faut 'd : I'D rather."
+   ]
+  ],
+  "tip": "Négation : I'd rather not. Poli pour refuser : « I'd rather not say. »"
+ },
+ "in finance": {
+  "alt": [
+   [
+    "in the finance industry",
+    "ici « the » porte sur industry"
+   ]
+  ],
+  "err": [
+   [
+    "in the finance",
+    "Domaine en général : pas d'article. in finance, in banking, in IT."
+   ],
+   [
+    "in finances",
+    "Le secteur : finance, au singulier."
+   ],
+   [
+    "into the finance",
+    "in finance."
+   ]
+  ],
+  "tip": "Pareil : in banking, in sales, in marketing, in IT."
+ },
+ "an hour": {
+  "alt": [
+   [
+    "one hour"
+   ]
+  ],
+  "err": [
+   [
+    "a hour",
+    "H muet : son voyelle → AN hour."
+   ],
+   [
+    "one hour",
+    "Correct pour insister sur le chiffre. Sinon : an hour."
+   ],
+   [
+    "an hours",
+    "Singulier : an hour."
+   ]
+  ],
+  "tip": "H muet aussi dans honest, honor, heir. Mais A hotel, A history."
+ },
+ "a European client": {
+  "err": [
+   [
+    "an European client",
+    "European commence par le SON « you » : A European."
+   ],
+   [
+    "a european client",
+    "Majuscule aux nationalités."
+   ],
+   [
+    "an Europe client",
+    "a European client."
+   ]
+  ],
+  "tip": "C'est le son qui compte : a university, a user, a one-off ; an MBA, an SME, an hour."
+ },
+ "the United States": {
+  "alt": [
+   [
+    "the US"
+   ],
+   [
+    "the States",
+    "familier"
+   ]
+  ],
+  "err": [
+   [
+    "United States",
+    "Pays au pluriel ou avec un nom commun : THE United States, the UK, the Netherlands."
+   ],
+   [
+    "the United States are",
+    "Accord au singulier : the United States IS."
+   ],
+   [
+    "in United States",
+    "in THE United States."
+   ],
+   [
+    "the USA are",
+    "the US is."
+   ]
+  ],
+  "tip": "La plupart des pays sans article : France, Germany, Canada."
+ },
+ "most clients": {
+  "alt": [
+   [
+    "most of our clients"
+   ],
+   [
+    "the majority of clients"
+   ]
+  ],
+  "err": [
+   [
+    "the most clients",
+    "the most = le plus. « La plupart des » = MOST, sans article."
+   ],
+   [
+    "most of clients",
+    "most clients, ou most OF THE clients (un groupe précis)."
+   ],
+   [
+    "the most of clients",
+    "most clients."
+   ],
+   [
+    "the majority of the clients",
+    "Correct mais lourd : most clients."
+   ]
+  ],
+  "tip": "most clients (en général) / most of our clients (les nôtres)."
+ },
+ "the same": {
+  "err": [
+   [
+    "same process",
+    "same exige toujours THE : the same process."
+   ],
+   [
+    "a same process",
+    "the same."
+   ],
+   [
+    "the same that",
+    "the same AS : the same as last year."
+   ],
+   [
+    "the same than",
+    "the same AS."
+   ]
+  ],
+  "tip": "the same AS, jamais « than » ni « that »."
+ },
+ "last week": {
+  "err": [
+   [
+    "the last week",
+    "Pas d'article : last week. (the last week = les sept derniers jours.)"
+   ],
+   [
+    "the week last",
+    "last week."
+   ],
+   [
+    "in last week",
+    "Pas de préposition : last week."
+   ],
+   [
+    "the past week",
+    "the past week = ces sept derniers jours. La semaine dernière : last week."
+   ]
+  ],
+  "tip": "Pareil : next week, last month, next year."
+ },
+ "the day after": {
+  "alt": [
+   [
+    "the next day"
+   ],
+   [
+    "the following day",
+    "formel"
+   ]
+  ],
+  "err": [
+   [
+    "the tomorrow",
+    "Le lendemain d'un autre jour : the day after / the next day."
+   ],
+   [
+    "the day after of",
+    "the day after the upload, sans « of »."
+   ],
+   [
+    "the after day",
+    "the day after."
+   ],
+   [
+    "the following of the day",
+    "the following day."
+   ]
+  ],
+  "tip": "tomorrow = demain (par rapport à aujourd'hui). the day after = le lendemain (par rapport à un autre jour)."
+ },
+ "some information": {
+  "alt": [
+   [
+    "some info",
+    "familier"
+   ],
+   [
+    "some details"
+   ]
+  ],
+  "err": [
+   [
+    "some informations",
+    "Jamais de -s : information est indénombrable."
+   ],
+   [
+    "an information",
+    "Pas de « an » : some information / a piece of information."
+   ],
+   [
+    "informations",
+    "information."
+   ],
+   [
+    "some infos",
+    "info, sans -s."
+   ]
+  ],
+  "tip": "Pour une seule : a piece of information."
+ },
+ "a piece of advice": {
+  "alt": [
+   [
+    "some advice"
+   ],
+   [
+    "a tip",
+    "un conseil pratique"
+   ]
+  ],
+  "err": [
+   [
+    "an advice",
+    "advice est indénombrable : A PIECE OF advice / some advice."
+   ],
+   [
+    "advices",
+    "Jamais de -s."
+   ],
+   [
+    "a piece of advise",
+    "Nom : adviCe. Verbe : to adviSe."
+   ],
+   [
+    "a council",
+    "council = conseil municipal. advice."
+   ]
+  ],
+  "tip": "Nom advice (« ad-VAÏSS »), verbe advise (« ad-VAÏZ »)."
+ },
+ "the news is good": {
+  "alt": [
+   [
+    "it's good news"
+   ]
+  ],
+  "err": [
+   [
+    "the news are good",
+    "news est SINGULIER malgré le -s : the news IS."
+   ],
+   [
+    "the new is good",
+    "Le nom est news, toujours avec -s."
+   ],
+   [
+    "a good news",
+    "Pas de « a » : good news / a piece of good news."
+   ]
+  ],
+  "tip": "« I have good news » (jamais « a good news »)."
+ },
+ "how much time": {
+  "alt": [
+   [
+    "how long"
+   ]
+  ],
+  "err": [
+   [
+    "how many time",
+    "time (la durée) est indénombrable : how MUCH time."
+   ],
+   [
+    "how much of time",
+    "Sans « of »."
+   ],
+   [
+    "how many times",
+    "how many times = combien de FOIS."
+   ],
+   [
+    "how long time",
+    "how long, ou how much time."
+   ]
+  ],
+  "tip": "how much time = durée. how many times = nombre de fois."
+ },
+ "how many invoices": {
+  "err": [
+   [
+    "how much invoices",
+    "Pluriel comptable → how MANY."
+   ],
+   [
+    "how many invoice",
+    "Pluriel : invoices."
+   ],
+   [
+    "how many of invoices",
+    "Sans « of »."
+   ],
+   [
+    "how many factures",
+    "invoices."
+   ]
+  ],
+  "tip": "Si un chiffre peut se mettre devant, c'est many."
+ },
+ "a lot of feedback": {
+  "alt": [
+   [
+    "lots of feedback"
+   ],
+   [
+    "plenty of feedback"
+   ]
+  ],
+  "err": [
+   [
+    "a lot of feedbacks",
+    "feedback est indénombrable : jamais de -s."
+   ],
+   [
+    "many feedbacks",
+    "a lot of feedback."
+   ],
+   [
+    "a lot feedback",
+    "a lot OF."
+   ],
+   [
+    "a lots of feedback",
+    "a lot of / lots of."
+   ]
+  ],
+  "tip": "Demander un retour : « Any feedback? » / « I'd love your feedback. »"
+ },
+ "fewer invoices": {
+  "alt": [
+   [
+    "less invoices",
+    "oral, familier"
+   ]
+  ],
+  "err": [
+   [
+    "less invoices",
+    "Très courant, mais la forme correcte devant un pluriel est FEWER. less + indénombrable (less time)."
+   ],
+   [
+    "fewer invoice",
+    "Pluriel : invoices."
+   ],
+   [
+    "fewer of invoices",
+    "Sans « of »."
+   ],
+   [
+    "fewer invoices that",
+    "fewer… THAN."
+   ]
+  ],
+  "tip": "fewer invoices, less money."
+ },
+ "a little time": {
+  "alt": [
+   [
+    "a bit of time"
+   ],
+   [
+    "some time"
+   ]
+  ],
+  "err": [
+   [
+    "a few time",
+    "time indénombrable → a LITTLE time. (a few + pluriel : a few minutes.)"
+   ],
+   [
+    "little time",
+    "Sans « a », le sens devient négatif : little time = presque pas de temps."
+   ],
+   [
+    "a little of time",
+    "Sans « of »."
+   ],
+   [
+    "a bit time",
+    "a bit OF time."
+   ]
+  ],
+  "tip": "a little = un peu (positif). little = peu, pas assez (négatif)."
+ },
+ "the contract was signed": {
+  "err": [
+   [
+    "the contract has been signed on Monday",
+    "on Monday = moment précis → prétérit : WAS signed."
+   ],
+   [
+    "the contract was sign",
+    "was + PARTICIPE : signed."
+   ],
+   [
+    "the contract signed",
+    "Il manque be : WAS signed."
+   ],
+   [
+    "the contract is signed on Monday",
+    "Passé : was signed."
+   ]
+  ],
+  "tip": "Sans date : the contract has been signed (c'est fait)."
+ },
+ "the invoices are sent": {
+  "err": [
+   [
+    "the invoices are send",
+    "are + participe : SENT."
+   ],
+   [
+    "the invoices send",
+    "Passif : ARE sent."
+   ],
+   [
+    "the invoices are sended",
+    "send est irrégulier : sent."
+   ],
+   [
+    "the invoices is sent",
+    "Pluriel : ARE."
+   ]
+  ],
+  "tip": "Présent passif = procédure habituelle."
+ },
+ "it has been approved": {
+  "alt": [
+   [
+    "it's been approved"
+   ],
+   [
+    "it was approved",
+    "avec une date"
+   ]
+  ],
+  "err": [
+   [
+    "it has approved",
+    "Passif : has BEEN approved."
+   ],
+   [
+    "it was been approved",
+    "has been approved / was approved."
+   ],
+   [
+    "it has been approve",
+    "Participe : approved."
+   ],
+   [
+    "it is been approved",
+    "it HAS been."
+   ]
+  ],
+  "tip": "has been approved = le résultat compte, pas la date."
+ },
+ "it will be paid": {
+  "alt": [
+   [
+    "it is going to be paid"
+   ],
+   [
+    "it'll be paid"
+   ]
+  ],
+  "err": [
+   [
+    "it will paid",
+    "will BE paid."
+   ],
+   [
+    "it will be pay",
+    "be + participe : paid."
+   ],
+   [
+    "it will be payed",
+    "pay est irrégulier : paid."
+   ],
+   [
+    "it will pay",
+    "Passif : will BE paid."
+   ]
+  ],
+  "tip": "paid, jamais « payed »."
+ },
+ "is being processed": {
+  "alt": [
+   [
+    "is in progress"
+   ],
+   [
+    "is under review",
+    "en cours d'examen"
+   ]
+  ],
+  "err": [
+   [
+    "is processing",
+    "La demande ne traite rien : passif, is BEING processed."
+   ],
+   [
+    "is in course of treatment",
+    "Calque. is being processed."
+   ],
+   [
+    "is been processed",
+    "is BEING (en cours) ≠ has BEEN (terminé)."
+   ],
+   [
+    "is in treatment",
+    "treatment = soin médical. processed."
+   ]
+  ],
+  "tip": "being = en cours ; been = terminé."
+ },
+ "we were asked to": {
+  "alt": [
+   [
+    "they asked us to"
+   ],
+   [
+    "we've been asked to"
+   ]
+  ],
+  "err": [
+   [
+    "one asked us to",
+    "Le « on » français → passif : WE WERE ASKED to."
+   ],
+   [
+    "we were demanded to",
+    "Faux-ami : demand = exiger. ask."
+   ],
+   [
+    "we were ask to",
+    "Participe : asked."
+   ],
+   [
+    "it was asked us to",
+    "we were asked to."
+   ]
+  ],
+  "tip": "« On m'a dit / demandé / envoyé » = I was told / asked / sent."
+ },
+ "is expected to": {
+  "alt": [
+   [
+    "should"
+   ],
+   [
+    "is supposed to",
+    "censé, avec une nuance de doute"
+   ]
+  ],
+  "err": [
+   [
+    "is expecting to",
+    "is expecting = il s'attend à. « On s'attend à ce qu'il » = is EXPECTED to."
+   ],
+   [
+    "is waited to",
+    "wait ne s'emploie pas ainsi : is expected to."
+   ],
+   [
+    "is expected pay",
+    "expected TO pay."
+   ],
+   [
+    "should normally to pay",
+    "should pay / is expected to pay."
+   ]
+  ],
+  "tip": "Très présent dans les contrats et les rapports : is expected to, is required to, is allowed to."
+ },
+ "must be signed by": {
+  "alt": [
+   [
+    "has to be signed by"
+   ],
+   [
+    "needs to be signed by"
+   ]
+  ],
+  "err": [
+   [
+    "must be sign by",
+    "be + participe : signed."
+   ],
+   [
+    "must signed by",
+    "must BE signed."
+   ],
+   [
+    "must to be signed by",
+    "Pas de « to » après must."
+   ],
+   [
+    "must be signed from",
+    "L'auteur → BY."
+   ],
+   [
+    "must be signed per",
+    "by."
+   ]
+  ],
+  "tip": "by + personne (qui) ; by + date (au plus tard) : must be signed by Friday."
+ }
+});

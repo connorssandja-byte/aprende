@@ -212,7 +212,7 @@ function crsMakeLesson(lang, u, n) {
   });
   const target = n < 3 ? 8 : n === 3 ? 12 : 14;
   let picks = shuffle(pool).slice(0, target);
-  const gq = n < 3 ? [unit.g.q[n % unit.g.q.length]] : unit.g.q;
+  const gq = n < 3 ? (unit.g.q.length > 4 ? unit.g.q.slice(n * 3, n * 3 + 3) : [unit.g.q[n % unit.g.q.length]]) : unit.g.q;
   gq.forEach(g => picks.push({ t: 'gq', g }));
   picks = shuffle(picks);
   const mw = n < 3 ? W.slice(0, Math.min(W.length, (n + 1) * k)) : W;
@@ -231,17 +231,24 @@ function crsMakeTest(lang, sec) {
   return shuffle(q);
 }
 
+// Test de positionnement (COURSES[lang].placement = n° de section) : 2 questions par unité, chacune notée à part
+function crsMakePlacement(lang) {
+  const C = COURSES[lang], q = [];
+  C.units.forEach((x, i) => { if(x.s === C.placement) x.g.q.slice(-2).forEach(g => q.push({ t: 'gq', g, pu: i })); });
+  return shuffle(q);
+}
+
 // ── Lancement ──
 function crsStart(lang, u, n, mode, resume) {
   crsCloseModal();
-  const unit = mode === 'test' ? null : COURSES[lang].units[u];
+  const unit = (mode === 'test' || mode === 'placement') ? null : COURSES[lang].units[u];
   if(resume) {
     crs = { lang: resume.lang, u: resume.u, n: resume.n, mode: resume.mode,
       q: resume.q, i: resume.i, graded: resume.graded, ok: resume.ok, mistakes: resume.mistakes,
       sel: null, built: [], checked: false, ko: resume.ko || false,
       replay: resume.replay, bossMax: resume.bossMax, bossHP: resume.bossHP, unit };
   } else {
-    const q = mode === 'test' ? crsMakeTest(lang, u) : mode === 'immersion' ? crsMakeImmersion(lang, u) : crsMakeLesson(lang, u, n);
+    const q = mode === 'placement' ? crsMakePlacement(lang) : mode === 'test' ? crsMakeTest(lang, u) : mode === 'immersion' ? crsMakeImmersion(lang, u) : crsMakeLesson(lang, u, n);
     const graded = q.filter(x => x.t !== 'intro' && x.t !== 'tip').length;
     crs = { lang, u, n, mode, q, i: 0, graded: 0, ok: 0, mistakes: 0, sel: null, built: [], checked: false, ko: false,
             replay: mode === 'lesson' && n < crsDone(lang, u), bossMax: graded, bossHP: graded, unit };
@@ -256,7 +263,7 @@ function crsStart(lang, u, n, mode, resume) {
   crsShow();
 }
 function crsSaveResume() {
-  if(!crs || crs.finished || crs.mode === 'test' || crs.mode === 'immersion' || crs.i === 0) return;
+  if(!crs || crs.finished || crs.mode === 'test' || crs.mode === 'placement' || crs.mode === 'immersion' || crs.i === 0) return;
   try {
     const save = { lang: crs.lang, u: crs.u, n: crs.n, mode: crs.mode,
       q: crs.q, i: crs.i, graded: crs.graded, ok: crs.ok, mistakes: crs.mistakes,
@@ -499,7 +506,7 @@ function crsCheck() {
     const good = ex.opts[crs.sel] === ex.ans;
     document.querySelectorAll('#ls-body .opt').forEach(b => { const v = ex.opts[+b.dataset.i]; if(v === ex.ans) b.classList.add('good'); else if(+b.dataset.i === crs.sel) b.classList.add('bad'); });
     let extra = '';
-    if(ex.t === 'gq') extra = ex.g[3];
+    if(ex.t === 'gq') { extra = ex.g[3]; if(ex.pu !== undefined && ex.first === undefined) ex.first = good; }
     else if(ex.w && ex.w[2]) extra = `« ${ex.w[2]} » — ${ex.w[3]}`;
     crsResult(good, ex.t === 'tf' ? ex.ans : ex.ans, extra);
     if(ex.w && (ex.t === 'fill')) crsSpeak(L, ex.w[2]);
@@ -618,7 +625,7 @@ function crsResult(good, corr, extra, html) {
     try { haptic('error'); } catch(e) {}
     if(ex.t !== 'match') crs.q.push({ t: ex.t, w: ex.w, g: ex.g, retry: true });
     let ko = false;
-    if(rpg && crs.mode !== 'test') ko = rpgDamage(crs.n === 4 ? 2 : 1, 'leçon');
+    if(rpg && crs.mode !== 'test' && crs.mode !== 'placement') ko = rpgDamage(crs.n === 4 ? 2 : 1, 'leçon');
     if(ko) crs.ko = true;
     crsFoot('ko', `<div class="ft">❌ ${corr ? crsP('correct') : crsP('almost')}</div>${corr ? `<div class="fx"><b>${crsEsc(corr)}</b></div>` : ''}${extra ? `<div class="fx">${crsEsc(extra)}</div>` : ''}${html ? `<div class="fx">${html}</div>` : ''}`);
   }
@@ -662,6 +669,16 @@ function crsFinish(ko) {
   if(ko) {
     title = '💀 K.O. !';
     notes.push('Tes points de vie sont tombés à zéro : la leçon s\'arrête. Bois une potion à la boutique ou réessaie.');
+  } else if(mode === 'placement') {
+    const res = {}; crs.q.forEach(ex => { if(ex.pu === undefined) return; res[ex.pu] = res[ex.pu] || [0, 0]; res[ex.pu][1]++; if(ex.first) res[ex.pu][0]++; });
+    const U = COURSES[lang].units, okU = [], todo = [];
+    Object.keys(res).forEach(k => (res[k][0] === res[k][1] ? okU : todo).push(+k));
+    const words = []; okU.forEach(i => { if(crsDone(lang, i) < CRS_NODES) { crsSetDone(lang, i, CRS_NODES); U[i].w.forEach(w => words.push(w)); } });
+    const r = words.length ? crsLearnWords(lang, words) : { ns: 0 };
+    crsSetJ('placement_' + lang, { date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), acc, ok: okU, todo });
+    title = '🎯 Test de positionnement terminé'; xp = 20; gold = 20;
+    if(okU.length) notes.push('✅ Acquis, leçons validées : ' + okU.map(i => U[i].t).join(' · ') + (r.ns ? ` (${r.ns} cartes ajoutées à ta révision)` : ''));
+    notes.push(todo.length ? '🎯 À travailler : ' + todo.map(i => U[i].t).join(' · ') : 'Tout est acquis : passe à la section suivante.');
   } else if(mode === 'test') {
     const pass = acc >= 80;
     if(pass) {
@@ -699,7 +716,7 @@ function crsFinish(ko) {
   document.getElementById('ls-fill').style.width = '100%';
   document.getElementById('ls-boss').style.display = 'none';
   crsFoot('', '');
-  document.getElementById('ls-body').innerHTML = `<div class="res"><div style="font-size:4rem">${ko ? '💀' : mode === 'test' ? '⏩' : n === 4 ? '🏆' : '🎉'}</div>
+  document.getElementById('ls-body').innerHTML = `<div class="res"><div style="font-size:4rem">${ko ? '💀' : mode === 'placement' ? '🎯' : mode === 'test' ? '⏩' : n === 4 ? '🏆' : '🎉'}</div>
     <div class="rt">${title}</div>
     <div class="res-tiles">
       <div class="res-tile" style="border-color:#ffc800"><div class="rh" style="background:#ffc800">XP</div><div class="rv">+${xp}</div></div>
@@ -755,6 +772,13 @@ function crsGuide(lang, u) {
     ${unit.w.map((w, i) => `<div class="gw">${spk ? `<button class="spk" onclick="crsSpeak('${lang}', COURSES['${lang}'].units[${u}].w[${i}][0])">🔊</button>` : ''}<div style="flex:1"><div class="gw-w">${crsEsc(w[0])}${w[4] ? '<span class="unv">à valider</span>' : ''}</div><div class="gw-f">${crsEsc(w[1])}</div>${w[2] ? `<div class="gw-e">« ${crsEsc(w[2])} » — ${crsEsc(w[3])}</div>` : ''}</div>${ficheHas(lang, w[0]) ? `<button class="spk" title="Fiche" onclick="openFiche('${lang}', COURSES['${lang}'].units[${u}].w[${i}][0], () => crsGuide('${lang}', ${u}))">＋</button>` : ''}</div>`).join('')}
     <button class="gbtn ghost" onclick="crsCloseModal()">Fermer</button>`);
 }
+function crsAskPlacement(lang) {
+  const C = COURSES[lang], n = C.units.filter(x => x.s === C.placement).length, last = crsJ('placement_' + lang, null);
+  crsModal(`<div class="cm-t">🎯 Test de positionnement</div>
+    <div class="cm-s">${n * 2} questions, 2 par leçon de la section « ${crsEsc(C.sections[C.placement][1])} ». Une leçon réussie à 2 sur 2 du premier coup est validée et ses cartes rejoignent ta révision ; les autres sont listées « à travailler ». Aucun PV perdu.${last ? `<br><br>Dernier passage : ${last.date}, ${last.acc} % · ${last.todo.length} leçon${last.todo.length > 1 ? 's' : ''} à travailler.` : ''}</div>
+    <button class="gbtn" onclick="crsStart('${lang}',0,0,'placement')">Commencer</button>
+    <button class="gbtn ghost" onclick="crsCloseModal()">Plus tard</button>`);
+}
 function crsAskTest(lang, sec) {
   const s = COURSES[lang].sections[sec];
   crsModal(`<div class="cm-t">⏩ Test de la section ${sec + 1} · ${s[0]}</div>
@@ -781,7 +805,7 @@ function renderPath(lang) {
     const units = C.units.map((x, i) => [x, i]).filter(([x]) => x.s === si);
     const allDone = units.every(([x, i]) => crsDone(lang, i) >= 5);
     h += `<div class="sec-card"><div class="sk">${s[3] ? '🎯 ' + s[0] : 'Section ' + (si + 1) + ' · ' + s[0]}${allDone ? ' · ✅' : ''}</div><div class="sn">${crsEsc(s[1])}</div><div class="sd">${crsEsc(s[2])}</div>
-      ${!allDone && !s[3] ? `<div class="sbtn"><button class="gbtn ghost" onclick="crsAskTest('${lang}',${si})">⏩ Je connais déjà : passer le test</button></div>` : ''}</div>`;
+      ${!allDone && !s[3] ? `<div class="sbtn"><button class="gbtn ghost" onclick="crsAskTest('${lang}',${si})">⏩ Je connais déjà : passer le test</button>${C.placement === si ? `<button class="gbtn" style="margin-top:.5rem" onclick="crsAskPlacement('${lang}')">🎯 Test de positionnement</button>` : ''}</div>` : ''}</div>`;
     units.forEach(([x, ui]) => {
       const d = crsDone(lang, ui), locked = !x.free && ui > cur.u && d === 0;
       h += `<div class="unit-ban${locked ? ' locked' : ''}"><span class="ue">${x.e}</span><div><div class="uk">${x.free ? 'Accès libre' : 'Unité ' + (ui + 1)}</div><div class="ut">${crsEsc(x.t)}</div></div><button class="ug" onclick="crsGuide('${lang}',${ui})">📘 Guide</button></div><div class="nodes">`;

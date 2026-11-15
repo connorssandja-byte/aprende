@@ -19,6 +19,8 @@
 - `config.js` : mode local, pas de progression embarquée, `langs: ['en']`.
 - `js/lang.js` : `APP_LANGS` (langues actives), utilisé dans `js/` pour filtrer l'accueil, les quotidiennes, les objectifs, les badges et la révision.
 - `courses/en.js` : sections « Tes erreurs fossiles » (5 unités) et « Factoring et onboarding » (6 unités, accès libre) en tête ; les unités C1+ / C2 et « Perso » de l'auteur sont retirées.
+- `courses/en.js` : section « Grammaire » (10 unités en accès libre, 10 questions chacune : 2 consolidations B1, 8 points B2) et `placement` (n° de section du test de positionnement).
+- `js/course.js` : test de positionnement (`crsAskPlacement`, mode `placement` : 2 questions par leçon, une leçon réussie à 2 sur 2 est validée) ; 3 questions de grammaire par leçon quand l'unité en a plus de 4.
 - `courses/feedback_en_connors.js` : les fiches des nouvelles unités et des mots ajoutés.
 - `js/data-en.js` (paquet `ENGLISH`) et `js/journal.js` (journal) : vidés, puis remplis par mes ajouts.
 - `js/en-oral.js` : phrases de prononciation ciblées ; `js/stories.js` : histoire « The Kickoff Call ».
