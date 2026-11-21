@@ -25,10 +25,15 @@
 - `js/data-en.js` (paquet `ENGLISH`) et `js/journal.js` (journal) : vidés, puis remplis par mes ajouts.
 - `js/en-oral.js` : phrases de prononciation ciblées ; `js/stories.js` : histoire « The Kickoff Call ».
 - `index.html` : `courses/plan_c1.js` (programme C1 de l'auteur) n'est pas chargé.
-- `tests/run.js` : ne teste que les langues actives.
+- `tests/run.js` : les écrans ne sont testés que pour les langues actives ; les tests de fonctions lancent l'appli avec les trois langues (config servie sans `langs`), car beaucoup s'appuient sur les cartes espagnoles. Les tests du programme C1 sont sautés quand `courses/plan_c1.js` n'est pas chargé.
+- `js/pending.js` (« + mot ») : seules les langues actives, et « Français → anglais ».
+- `js/features.js` : succès de l'espagnol masqués.
+- `js/stories.js` : histoire « Undercover Night » de l'auteur retirée (liée à ses rapports).
+- `tools/genere/nathan/` : listes de génère de l'auteur, rangées à part.
 
 ## Récupérer les mises à jour de l'auteur
 
 `git fetch` du dépôt d'origine, fusion, puis rejouer les réglages ci-dessus sur les fichiers qu'il a modifiés
-et lancer `node tests/run.js` avant de pousser. Dernière récupération : 15/11/2026 (design pop, mode sombre,
-statistiques en tableau de bord, `app.js` découpé en `js/`, tests automatiques).
+et lancer `node tests/run.js` avant de pousser. Récupérations : 15/11/2026 (design pop, mode sombre, statistiques, `app.js` découpé en `js/`, tests) ;
+21/11/2026 (« + mot », cartes de production et d'écoute, atelier des cartes difficiles, import des rapports d'oral,
+mes textes oraux, succès par langue, QCM sans faux pièges, outil `tools/genere.js`).

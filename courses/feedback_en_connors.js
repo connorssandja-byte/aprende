@@ -3936,3 +3936,51 @@ Object.assign(CRS_FB.en, {
   "tip": "by + personne (qui) ; by + date (au plus tard) : must be signed by Friday."
  }
 });
+// Astuces « Pour retenir » des fiches qui n'en avaient pas
+(function() {
+  const T = {
+    "she handles": "Fais entendre le Z final de handleS : c'est ton -s de 3e personne. Handle = la poignée : tu « tiens » le dossier.",
+    "he doesn't know": "Un seul S par phrase : il est dans doesn't, donc know reste nu.",
+    "does it work?": "Question au présent avec it : DOES. Le S est sur does, pas sur work.",
+    "it takes": "« Il faut deux jours » = it takes two days. Le sujet est it, donc takeS.",
+    "before leaving": "Après une préposition, le verbe prend -ing : before, after, without, instead of.",
+    "after checking": "after + -ing remplace « après avoir + participe ».",
+    "without asking": "« sans + infinitif » = without + -ing.",
+    "instead of calling": "instead OF : of est une préposition, donc -ing derrière.",
+    "thank you for sending": "for + -ing : thank you for sending, for coming, for waiting.",
+    "be interested in learning": "interested IN : la préposition appelle -ing.",
+    "make a mistake": "MAKE = un résultat qu'on produit. Une erreur se « fabrique ».",
+    "make progress": "progress n'a jamais de S ni de « a » : make progress, make good progress.",
+    "make an effort": "Comme mistake : un effort se « produit ». Make an effort, jamais do.",
+    "do business with": "DO = une activité. On « fait » des affaires comme on fait son travail.",
+    "do your best": "do = l'activité. Do your best, do me a favor, do the paperwork.",
+    "do the paperwork": "Une tâche, une corvée → do. paperwork sans S.",
+    "go to the office": "Mouvement → TO. AT seulement quand tu y es déjà : I'm at the office.",
+    "go back to": "go back TO + lieu. Exception sans préposition : go back home.",
+    "go on a business trip": "On part EN voyage = go ON a trip. Pareil : go on holiday, go on a break.",
+    "go abroad": "abroad, home, there, downtown : jamais de préposition après go.",
+    "the client who called": "Personne → WHO. Chose → THAT ou WHICH.",
+    "the invoice that is overdue": "Une facture est une chose → THAT / WHICH, jamais who.",
+    "one of the best players": "« un parmi plusieurs » : le nom est toujours au pluriel après one of the.",
+    "he said he was busy": "Après said, le verbe recule d'un temps : is → was.",
+    "the report that I sent": "that s'omet souvent à l'oral : the report I sent.",
+    "overdue": "over + due : l'échéance est passée par-dessus. US : past due.",
+    "the due date": "due = dû à cette date. Due date = échéance ; deadline = date limite d'une tâche.",
+    "as discussed": "discuss sans « about » : as discussed, as we discussed.",
+    "let me know if": "Version américaine de « n'hésitez pas » : Let me know if you have any questions.",
+    "thanks in advance": "IN advance, jamais « by advance ».",
+    "did you send it?": "Après did, le verbe revient à sa forme de base : did you SEND.",
+    "I didn't receive it": "Le passé est déjà dans didn't : receive reste nu.",
+    "what were you doing?": "were + -ing = la caméra tourne : ce que tu faisais à ce moment-là.",
+    "as soon as I arrived": "Action ponctuelle → prétérit. as soon AS, les deux « as ».",
+    "at night": "in the morning, in the afternoon, in the evening… mais AT night.",
+    "on the weekend": "US : ON the weekend. UK : AT the weekend. Jamais in.",
+    "we haven't received it yet": "yet en fin de phrase négative → present perfect.",
+    "it has increased": "since / so far / this year (pas fini) → present perfect.",
+    "how long have you been": "« Depuis combien de temps es-tu » = how long HAVE you BEEN. Jamais « since when are you ».",
+    "for a long time": "Une durée → FOR. since = un point de départ (since 2022).",
+    "she said she would call": "will recule en would après said.",
+    "they told us to wait": "tell + personne + TO + verbe : told us to wait.",
+  };
+  Object.keys(T).forEach(w => { if(CRS_FB.en[w] && !CRS_FB.en[w].tip) CRS_FB.en[w].tip = T[w]; });
+})();

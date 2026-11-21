@@ -79,10 +79,51 @@ Autres éléments de l'écran :
 Les cartes oubliées 8 fois deviennent des **sangsues**. Les cartes en apprentissage reviennent
 dans la même séance (1 min, puis 10 min).
 
-### Statistiques
+### Cartes en plus : production et écoute
 
-Révisions du jour, rétention réelle sur 30 jours, série de jours, répartition des cartes
-(nouvelles, en apprentissage, jeunes, matures, sangsues), carte d'activité et prévisions sur 30 jours.
+En plus des cartes de base, pour les mots déjà bien connus :
+
+- **Production** (carte verte) : le français est affiché, il faut retrouver le mot, en le tapant ou en le
+  disant à voix haute avant de révéler ;
+- **Écoute** (carte violette, espagnol et anglais) : on entend une phrase enregistrée, sans la voir, et on
+  la retrouve.
+
+Chaque type a son réglage par jour dans « Cartes en plus » (8 par défaut, 0 pour couper). Ces cartes ont
+leur propre calendrier et ne tombent jamais le même jour que la carte de base du même mot.
+
+**Atelier des cartes difficiles** : le bouton rouge de l'écran Réviser regroupe les cartes les plus
+ratées. Pour chacune : l'astuce d'abord, le mot, ses pièges, puis un test. C'est un entraînement libre,
+qui ne change pas le calendrier.
+
+### Conjugaison (espagnol)
+
+Des cartes « verbe + temps » se mêlent aux mots : une phrase à trou avec son déclencheur
+(« Ayer yo ___ un problema », *tener*), on tape la forme. Les accents comptent. Après la réponse,
+la carte montre pourquoi ce temps s'emploie et le tableau des six personnes. Le réglage
+« Conjugaison / jour » fixe leur nombre (10 par défaut, 0 pour les couper).
+
+Neuf temps : présent, prétérit, passé composé, imparfait, futur, subjonctif, impératif (y compris avec
+pronoms collés : *dámelo*, *levántate*), conditionnel et subjonctif imparfait. Chaque carte a sa phrase.
+Le réglage « ustedes » (Réglages ou Atelier conjugaison) retire *vosotros* pour l'espagnol d'Amérique latine.
+
+Les leçons espagnoles contiennent aussi 2 ou 3 de ces phrases, limitées aux temps déjà vus dans
+le parcours. Un mot ou un verbe raté en leçon revient plus tôt dans Réviser.
+
+### Tableau de bord (statistiques)
+
+Cartes à réviser, série de jours, révisions du jour, rétention réelle sur 30 jours ; répartition du
+paquet ; 7 derniers jours comparés à la semaine d'avant ; activité sur 6 mois ; révisions à venir ;
+répartition des réponses.
+
+En anglais s'ajoute le **suivi du programme C1** : semaine et phase en cours, mots acquis et cartes en
+cours par rapport à l'objectif de la semaine et à la cible finale, rythme de nouvelles cartes sur 14 jours,
+date estimée d'arrivée à la cible (une carte commencée est comptée acquise au bout de 5 semaines environ),
+unités terminées, jours complets, conversations et écoutes de la semaine.
+
+**Rapports d'oral** : le programme C1 propose deux consignes à copier, « Gemini » (à envoyer avec un
+enregistrement audio : thème de la semaine, vocal libre ou lecture d'un texte) et « ChatGPT » (conversation en direct, on écrit RAPPORT à la fin). Les deux
+demandent le même format de rapport. « Importer le rapport » le lit : on coche les corrections et le
+vocabulaire à garder, ils rejoignent les mots en attente, et le rapport est joint à la sauvegarde.
 
 ---
 
@@ -102,7 +143,34 @@ un piège est compté faux avec son explication.
 
 ---
 
+## Noter un mot (« + mot »)
+
+Sur Parcours et Jeux, le bouton jaune **+ mot** ouvre une fenêtre pour noter un mot rencontré dans
+la journée : la langue (ou « Français → les deux » pour un mot à traduire), le mot, et si on veut
+l'endroit où on l'a vu. Tout marche hors connexion.
+
+- Un mot déjà présent dans l'appli est refusé tout de suite, avec un lien vers sa fiche.
+- La liste se consulte, se corrige et se copie depuis la même fenêtre.
+- Elle part avec la sauvegarde du vendredi (bouton « génère ») ; les mots la quittent d'eux-mêmes
+  une fois arrivés dans l'appli.
+
+## Badges et succès
+
+61 succès, rangés en trois sections : Général, Anglais, Espagnol. Ceux par langue suivent les mots
+acquis, les révisions, les unités, les histoires, la rétention, les cartes de production et d'écoute,
+les rapports d'oral et le programme C1 (anglais), la conjugaison et l'Atelier (espagnol). Les succès
+pas encore obtenus montrent une barre de progression ; ils se vérifient tout seuls après une révision,
+une leçon, une partie de l'Atelier ou un import de rapport.
+
 ## 6. Jeux
+
+En espagnol, l'onglet montre d'abord les jeux où l'on produit le mot (Frappe le mot, Survie, Wordle,
+Blitz, Anagramme, Atelier conjugaison, Leçons) ; les autres sont dans « Plus de jeux ».
+
+**Atelier conjugaison** : on choisit un temps (ou « Mélange »), un type d'exercice (mixte, phrases à
+trou, QCM, tableau complet) et une longueur. Les accents comptent, chaque temps garde ses étoiles, et
+les verbes ratés sont listés à la fin puis reviennent dans Réviser. Il remplace l'ancien entraîneur,
+le QCM de conjugaison et le tableau à compléter.
 
 | 🇪🇸 Espagnol (19) | 🇬🇧 Anglais (11) | 🇨🇩 Lingala (3) |
 |---|---|---|

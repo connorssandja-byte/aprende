@@ -42,6 +42,10 @@ async function open(browser, base, setup) {
   page.errs = [];
   page.on('pageerror', e => page.errs.push(e.message));
   await page.route(/gstatic|googleapis|firebase/, r => r.abort());      // pas de réseau externe pendant les tests
+  // Copie à une seule langue (config.js : langs) : les tests de fonctions lancent l'appli avec les trois langues,
+  // car beaucoup s'appuient sur les cartes espagnoles ; les écrans (SCREENS) restent limités aux langues actives.
+  if(!page.oneLang) await page.route(/\/config\.js(\?|$)/, r => r.fulfill({ contentType: 'application/javascript',
+    body: fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8').replace(/^\s*langs:.*$/m, '') }));
   await page.goto(base + '/index.html?local=1');
   if(setup) { await page.evaluate(setup.fn, setup.arg); await page.reload(); }
   await page.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active'), null, { timeout: 15000 });
@@ -72,7 +76,7 @@ const SCREENS = [
   ['en natif', "startNative('c1')"], ['en prononciation', "openPronSRS()"], ['en accent', "openAccentLessons()"], ['en accent leçon', "accentOpen(PRON_LESSONS.length - 1)"],
   ['ln qcm', `${closeModals}; currentLang='ln'; selectLang('ln'); startLNGame('qcm')`],
   ['héros', "openHero()"], ['boutique', "openShop()"], ['badges', "openBadges()"],
-  ['réglages', "openSettingsModal()"], ['programme C1', "closeModal('settings-modal'); c1OpenPlan()"],
+  ['réglages', "openSettingsModal()"], ...(/src="courses\/plan_c1\.js"/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) ? [['programme C1', "closeModal('settings-modal'); c1OpenPlan()"]] : []),
 ].filter(s => { const m = /^(es|en|ln) /.exec(s[0]); return !m || LANGS.includes(m[1]); });
 
 // Contraste : dans la page, liste les textes trop peu lisibles sur leur fond (rapport < min).
@@ -98,7 +102,8 @@ const AUDIT = (min) => {
     if(!txt || !/[A-Za-zÀ-ÿ0-9]/.test(txt)) continue;
     const r = el.getBoundingClientRect(); if(r.width < 2 || r.height < 2) continue;
     const cs = getComputedStyle(el); if(cs.visibility === 'hidden' || cs.display === 'none') continue;
-    if(el.closest('.hub-card, .unit-ban') || parseFloat(cs.webkitTextStrokeWidth) > 0) continue;   // blanc sur couleur vive, texte à contour : voulus
+    if(el.closest('.hub-card, .unit-ban') || parseFloat(cs.webkitTextStrokeWidth) > 0) continue;
+    if(document.body.classList.contains('noveil') && cs.textShadow && cs.textShadow.split('rgb').length > 3) continue;   // texte cerné sur l'image : lisible par son contour   // blanc sur couleur vive, texte à contour : voulus
     let op = 1; for(let e = el; e && e.nodeType === 1; e = e.parentElement) op *= parseFloat(getComputedStyle(e).opacity); if(op < .3) continue;
     if(cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)' || cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text') continue;
     const bg = bgOf(el), fg0 = parse(cs.color); if(!fg0) continue; const fg = over(fg0, bg);
@@ -149,6 +154,342 @@ const AUDIT = (min) => {
       await p.close();
     }
 
+    if(want('bonus')) {
+      console.log('\nCartes en plus : production et écoute');
+      const p = await open(browser, base);
+      const r = await p.evaluate(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms)), o = {}, DAY = 864e5, now = Date.now();
+        o.judge = [xcJudgeWord('meddle', 'to meddle', 'en'), xcJudgeWord('At one point', 'back then / at one point', 'en'), xcJudgeWord('lujo', 'el lujo', 'es'), xcJudgeWord('cancion', 'canción', 'es'),
+          xcJudgeWord('burgoning', 'burgeoning', 'en'), xcJudgeWord('cat', 'dog', 'en'), xcJudgeText('stop meddling in my life', 'Stop meddling in my life.'), xcJudgeText('esta manana', '¿Está mañana?'), xcJudgeText('nothing', 'Stop meddling in my life.')];
+        localStorage.removeItem('extra_srs'); xcInvalidateCache(); localStorage.setItem('srs_revlog', '[]'); try { srsRevlogInvalidateCache(); } catch(e) {}
+        const data = srsLoad(), en = Object.keys(data).filter(k => k.startsWith('en:'));
+        const withAudio = en.filter(k => xcListen('en', srsGetCardData('en', k.slice(3)))).slice(0, 12), plain = en.filter(k => !withAudio.includes(k)).slice(0, 6);
+        [...withAudio, ...plain].forEach((k, i) => Object.assign(data[k], { reps: 4, st: 'review', interval: 30 + i, due: now + 10 * DAY, lr: now - 5 * DAY }));
+        const busyKey = withAudio[0]; data[busyKey].due = now - DAY;                    // carte de base à revoir aujourd'hui
+        srsSave(data);
+        const vocab = JSON.stringify(Object.keys(srsLoad()).length);
+        const q = xcQueue('en', now), kinds = q.news.map(e => e.xc), words = q.news.map(e => e.word);
+        o.news = [kinds.filter(k => k === 'ecoute').length, kinds.filter(k => k === 'prod').length, new Set(words).size === words.length, !words.includes(busyKey.slice(3)),
+          q.news.filter(e => e.xc === 'ecoute').every(e => !!xcListen('en', srsGetCardData('en', e.word)))];
+        o.ln = xcQueue('ln', now).news.every(e => e.xc === 'prod');
+        localStorage.setItem('xc_prod_per_day', '0'); localStorage.setItem('xc_ecoute_per_day', '0'); o.off = xcQueue('en', now).news.length; localStorage.removeItem('xc_prod_per_day'); localStorage.removeItem('xc_ecoute_per_day');
+        srsState.sessionFilter = null;
+        const main = srsBuildQueue('en'); o.inQueue = main.filter(c => c.xc).length === q.news.length && main.some(c => !c.xc && !c.conj);
+        // une carte de production : faux, puis révélée
+        const pk = q.news.find(e => e.xc === 'prod').key, word = pk.slice(8);
+        openSRS('en'); srsState.forceKey = pk; srsRefresh(); await wait(80);
+        o.shown = srsState.currentCard.key === pk && !!document.getElementById('conj-inp') && srsState.xcPrompt.kind === 'prod' && !document.querySelector('.srs-card.top').textContent.includes(word);
+        document.getElementById('conj-inp').value = 'zzzz qqqq'; xcCheck();
+        o.wrong = document.querySelector('#srs-grade-area .srs-grade-good').disabled && document.querySelector('.xc-ans').textContent.trim() === word;
+        const n0 = srsRevlogLoad().length; srsGrade(2); o.refused = srsRevlogLoad().length === n0;
+        srsGrade(0); await wait(450);
+        o.stored = !!xcLoad()[pk] && xcLoad()[pk].reps > 0 && !(pk in srsLoad()) && JSON.stringify(Object.keys(srsLoad()).length) === vocab && srsRevlogLoad().slice(-1)[0][0] === pk;
+        srsUndo(); await wait(80); o.undone = !xcLoad()[pk];
+        srsState.forceKey = pk; srsRefresh(); await wait(80);
+        xcCheck(true); o.self = srsState.conjGood === null && !document.querySelector('#srs-grade-area .srs-grade-good').disabled;
+        srsGrade(2); await wait(450); o.graded = xcLoad()[pk].reps === 1;
+        // une carte d'écoute : la phrase n'est pas affichée avant la réponse
+        const ek = q.news.find(e => e.xc === 'ecoute').key;
+        srsState.forceKey = ek; srsRefresh(); await wait(80);
+        const text = srsState.xcPrompt.text;
+        o.hidden = !!text && !document.querySelector('.srs-card.top').textContent.includes(text) && !!document.querySelector('.xc-play');
+        document.getElementById('conj-inp').value = text.toLowerCase().replace(/[.,!?]/g, ''); xcCheck();
+        o.heard = srsState.conjGood === true && document.querySelector('.xc-ans').textContent.includes(text);
+        srsGrade(2); await wait(450);
+        // le lendemain de la carte de base : pas deux cartes du même mot le même jour
+        const b = buildProgressExport(); o.exported = !!b.extra_srs[pk] && !!b.extra_srs[ek] && b.xc_prod_per_day === 8;
+        o.rows = document.getElementById('srs-prod-row').style.display !== 'none' && document.getElementById('srs-more-sum').textContent.includes('production 8');
+        return o;
+      });
+      ok('correction : article ou « to » facultatif, variantes, accent en espagnol, faute de frappe', JSON.stringify(r.judge) === JSON.stringify(['ok', 'ok', 'ok', 'accent', 'near', 'ko', 'ok', 'ok', 'ko']), JSON.stringify(r.judge));
+      ok('nouvelles cartes : 4 par type au plus, mots distincts, jamais le jour de la carte de base, écoute avec voix', JSON.stringify(r.news) === JSON.stringify([4, 4, true, true, true]) && r.ln && r.off === 0, JSON.stringify(r.news) + r.ln + r.off);
+      ok('elles se mêlent à la file sans remplacer les cartes de base', r.inQueue);
+      ok('production : le mot est caché, une réponse fausse bloque « Bien »', r.shown && r.wrong && r.refused, JSON.stringify(r));
+      ok('paquet à part : le vocabulaire n\'est pas touché ; annuler fonctionne', r.stored && r.undone, JSON.stringify(r));
+      ok('révéler sans taper : on se note soi-même', r.self && r.graded);
+      ok('écoute : la phrase est cachée puis corrigée', r.hidden && r.heard, JSON.stringify(r));
+      ok('sauvegarde et réglages des cartes en plus', r.exported && r.rows && p.errs.length === 0, p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('rapport')) {
+      console.log('\nRapports d\'oral');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const o = {}; localStorage.removeItem('pending_words'); localStorage.removeItem('oral_reports'); localStorage.removeItem('c1_log');
+        const deck = getDeckForLang('en')[0].en;
+        const txt = `Bien sûr ! Voici le rapport :\n\n**=== RAPPORT APRENDE ===**\nDATE: 2026-11-17\nTHEME: my family tree\n**NIVEAU:** B2\nPOINTS FORTS:\n- Bon débit\n- Vocabulaire varié\nERREURS:\n- I have two cousin => I have two cousins | pluriel : le S final\n- she don't know everything about the family history that we have => she doesn't know everything about our family history that we have | 3e personne\nA DIRE PLUTOT:\n- 1. I am agree → I agree | pas de « be »\nMOTS FRANCAIS:\n- famille recomposée => a stepladder of cousins | We are a a stepladder of cousins.\nVOCABULAIRE:\n- ${deck} = déjà dans l'appli | exemple\n- on my neighbor's porch = du côté de mon père | My cousins on my neighbor's porch.\nPRONONCIATION:\n- cousins : prononce le Z final\nNON VERIFIE:\n- aucun\nPRIORITE: le S final\n=== FIN ===`;
+        const R = orParse(txt);
+        o.parse = [R.ok, R.date, R.theme, R.level, R.priority, R.strengths.length, R.errors.length, R.better.length, R.french.length, R.vocab.length, R.pron.length, R.unchecked.length, R.better[0].a, R.better[0].b, R.errors[0].n, R.pron[0].a];
+        o.bad = orParse('Super session aujourd\'hui, tu as bien parlé !').ok;
+        o.prompts = typeof C1_PLAN === 'undefined' ? [true] : [c1PromptText('audio').includes('=== RAPPORT APRENDE ===') && c1PromptText('audio').includes('audio recording') && !c1PromptText('audio').includes('{'),
+          c1PromptText('free').includes('=== RAPPORT APRENDE ===') && c1PromptText('free').includes('freely') && !c1PromptText('free').includes('{'),
+          c1PromptText('read').includes('=== RAPPORT APRENDE ===') && c1PromptText('read').includes('reading a text') && c1PromptText('read').trim().endsWith('Text (optional):') && !c1PromptText('read').includes('{'),
+          (c1GeminiMenu(), document.querySelectorAll('.c1g-opt').length === 3) && (crsCloseModal(), true), c1PromptText('chat').includes('RAPPORT, stop') && c1PromptText('chat').includes('PRIORITE:')];
+        orOpen(); document.getElementById('or-text').value = txt; orSet('src', 'gemini'); orAnalyse();
+        o.review = document.querySelectorAll('.or-item').length;
+        o.unchecked = orState.items.filter(x => !x.on).length;     // la longue phrase corrigée n'est pas cochée d'office
+        orImport();
+        const pw = pwLoad(), rep = orLoad();
+        o.added = [orState.added, orState.dup, pw.map(x => x.w).join('|'), pw.every(x => x.l === 'en' && x.c)];
+        o.stored = rep.length === 1 && rep[0].d === '2026-11-17' && rep[0].src === 'gemini' && rep[0].level === 'B2' && rep[0].raw.includes('RAPPORT APRENDE');
+        o.talk = c1Log()['2026-11-17'].talk === true;
+        o.exported = buildProgressExport().oral_reports.length === 1 && !!buildProgressExport().c1_log['2026-11-17'];
+        o.dash = orLastHTML().includes('B2');
+        return o;
+      });
+      ok('le rapport est lu malgré le texte autour et le gras', JSON.stringify(r.parse) === JSON.stringify([true, '2026-11-17', 'my family tree', 'B2', 'le S final', 2, 2, 1, 1, 2, 1, 0, 'I am agree', 'I agree', 'pluriel : le S final', 'cousins']), JSON.stringify(r.parse));
+      ok('un texte libre est signalé comme non reconnu ; les deux consignes contiennent le format', r.bad === false && r.prompts.every(Boolean), JSON.stringify(r.prompts));
+      ok('les éléments cochés rejoignent les mots en attente, sans doublon', r.review === 6 && r.unchecked === 1 && JSON.stringify(r.added) === JSON.stringify([4, 1, "I agree|a stepladder of cousins|on my neighbor's porch|I have two cousins", true]), JSON.stringify([r.review, r.unchecked, r.added]));
+      ok('le rapport est gardé, la conversation du jour cochée, le tout dans la sauvegarde', r.stored && r.talk && r.exported && r.dash && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('difficiles')) {
+      console.log('\nAtelier des cartes difficiles');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const o = {}, data = srsLoad(), es = Object.keys(data).filter(k => k.startsWith('es:')).slice(0, 5);
+        o.none = lzList('es').length;
+        es.forEach((k, i) => Object.assign(data[k], { reps: 5, st: 'review', interval: 3, due: Date.now() + 864e5, lapses: i === 4 ? 1 : 2 + i, leech: i === 0 }));
+        srsSave(data);
+        const before = localStorage.getItem('srs_data') + localStorage.getItem('srs_revlog');
+        const L = lzList('es'); o.list = [L.length, L[0].word === es[0].slice(3), L[1].lapses];
+        openSRS('es'); o.btn = document.getElementById('srs-leech-btn').style.display !== 'none' && document.getElementById('srs-leech-btn').textContent.includes('4');
+        lzOpen('es');
+        o.study = !!document.querySelector('.lz-tip') && document.querySelector('.lz-word').textContent.includes(lz.items[0].word);
+        lzTest(); o.test = !document.querySelector('.lz').textContent.includes(lz.items[0].word) || lz.items[0].word === lz.items[0].fr;
+        document.getElementById('lz-inp').value = lz.items[0].word; lzCheck(); o.right = lz.verdict === 'ok'; lzNext();
+        lzTest(); document.getElementById('lz-inp').value = 'zzzzzz'; lzCheck(); o.wrong = lz.verdict === 'ko'; lzNext();
+        lzTest(); lzCheck(true); o.self = lz.verdict === 'self'; lzMark(true);
+        lzTest(); lzCheck(true); lzMark(false);
+        o.done = lz.phase === 'done' && lz.ok.length === 2 && lz.ko.length === 2 && !!document.querySelector('.lz-score');
+        lzOpen('es', lz.redo); o.redo = lz.items.length === 2;
+        o.untouched = before === localStorage.getItem('srs_data') + localStorage.getItem('srs_revlog');
+        return o;
+      });
+      ok('les cartes les plus ratées sont listées, sangsues d\'abord', r.none === 0 && JSON.stringify(r.list) === JSON.stringify([4, true, 5]) && r.btn, JSON.stringify(r));
+      ok('astuce d\'abord, puis test sans le mot sous les yeux', r.study && r.test);
+      ok('réponse tapée ou auto-évaluée, bilan, reprise des ratées', r.right && r.wrong && r.self && r.done && r.redo, JSON.stringify(r));
+      ok('l\'atelier ne change ni les cartes ni l\'historique', r.untouched && p.errs.length === 0, p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('succes')) {
+      console.log('\nSuccès anglais et espagnol');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const o = {}, DAY = 864e5, now = Date.now(); localStorage.removeItem('badges_earned');
+        const ids = BADGES_DEF.map(b => b.id); o.unique = new Set(ids).size === ids.length;
+        o.groups = ['en', 'es'].map(g => BADGES_DEF.filter(b => b.g === g).length);
+        o.allCheck = BADGES_DEF.every(b => typeof b.check === 'function');
+        const data = srsLoad(), en = Object.keys(data).filter(k => k.startsWith('en:')).slice(0, 25), log = [];
+        en.forEach(k => Object.assign(data[k], { reps: 3, st: 'review', interval: 25 }));
+        srsSave(data);
+        for(let i = 0; i < 160; i++) log.push([en[i % 25], now - 3600e3, 2, 2]);
+        ['presente', 'preterito', 'perfecto', 'imperfecto', 'futuro', 'subjuntivo', 'imperativo', 'condicional', 'subj_imperfecto'].forEach(t => log.push(['conj:hablar|' + t, now, 2, 0]));
+        log.push(['prod:en:x', now, 0, 0]);
+        localStorage.setItem('srs_revlog', JSON.stringify(log)); try { srsRevlogInvalidateCache(); } catch(e) {}
+        const got = badgeCheck().map(b => b.id);
+        o.got = ['en_mature25', 'en_day150', 'es_tenses'].every(x => got.includes(x)) && !got.includes('en_mature100') && !got.includes('en_prod50') && !got.includes('es_conj50');
+        o.prog = BADGES_DEF.find(b => b.id === 'en_mature100').p();
+        o.again = badgeCheck().length === 0;   // déjà obtenus : pas de seconde notification
+        openBadges(); o.screen = document.querySelectorAll('.badge-sec').length === 3 && !!document.querySelector('.badge-item .bprog');
+        o.saved = buildProgressExport().badges_earned.includes('en_mature25');
+        return o;
+      });
+      ok('identifiants uniques, des succès anglais et espagnols', r.unique && r.groups[0] >= 15 && r.groups[1] >= 15 && r.allCheck, JSON.stringify(r.groups));
+      ok('ils se débloquent sur les vraies données, une seule fois', r.got && r.again, JSON.stringify(r));
+      ok('progression affichée, écran par langue, succès dans la sauvegarde', JSON.stringify(r.prog) === JSON.stringify([25, 100]) && r.screen && r.saved && p.errs.length === 0, JSON.stringify(r.prog) + p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('limites')) {
+      console.log('\nLimites de cartes par langue');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const o = {}; ['es', 'en', 'ln'].forEach(l => { localStorage.removeItem('srs_new_per_day_' + l); localStorage.removeItem('xc_prod_per_day_' + l); });
+        localStorage.setItem('srs_new_per_day', '12');
+        o.legacy = ['es', 'en', 'ln'].map(l => srsNewPerDay(l));          // l'ancien réglage commun reste la valeur de départ
+        openSRS('en'); srsSetNewPerDay(10); openSRS('es'); srsSetNewPerDay(-5);
+        o.split = ['es', 'en', 'ln'].map(l => srsNewPerDay(l));
+        o.shown = document.getElementById('srs-npd-value').textContent === '7' && document.getElementById('srs-npd-label').textContent.includes('🇪🇸');
+        openSRS('en'); o.shownEn = document.getElementById('srs-npd-value').textContent === '22';
+        xcSetPerDay('prod', 4); openSRS('es'); o.xc = [xcPerDay('prod', 'en'), xcPerDay('prod', 'es')];
+        const b = buildProgressExport(); o.saved = b.srs_new_per_day_by_lang.en === 22 && b.srs_new_per_day_by_lang.es === 7 && b.xc_per_day_by_lang.en.prod === 12;
+        return o;
+      });
+      ok('chaque langue a sa limite de nouvelles cartes, en partant de l\'ancienne', JSON.stringify(r.legacy) === '[12,12,12]' && JSON.stringify(r.split) === '[7,22,12]' && r.shown && r.shownEn, JSON.stringify(r));
+      ok('les cartes en plus aussi, et la sauvegarde garde les trois', JSON.stringify(r.xc) === '[12,8]' && r.saved && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('c1') && /src="courses\/plan_c1\.js"/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'))) {
+      console.log('\nProgramme C1 dans le tableau de bord');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const DAY = 864e5, start = new Date(C1_PLAN.start + 'T00:00:00').getTime(), o = {};
+        const data = srsLoad(), keys = Object.keys(data).filter(k => k.startsWith('en:')).slice(0, 60), log = srsRevlogLoad();
+        const t0 = start + 10 * DAY;                       // semaine 2 du programme
+        keys.forEach((k, i) => { Object.assign(data[k], { reps: 3, st: 'review', interval: i < 20 ? 30 : 5, due: t0 + 5 * DAY }); if(i >= 20 && i < 48) log.push([k, t0 - (i % 14) * DAY, 2, 0]); });
+        srsSave(data); srsRevlogSave ? srsRevlogSave(log) : localStorage.setItem('srs_revlog', JSON.stringify(log));
+        try { srsRevlogInvalidateCache(); } catch(e) {}
+        localStorage.setItem('srs_revlog', JSON.stringify(log)); try { srsRevlogInvalidateCache(); } catch(e) {}
+        const L = {}; L[c1Day(new Date(start + 7 * DAY))] = { done: true, talk: true, listen: true }; L[c1Day(new Date(start + 8 * DAY))] = { talk: true }; L[c1Day(new Date(start + 1 * DAY))] = { done: true };
+        localStorage.setItem('c1_log', JSON.stringify(L));
+        const a = c1Progress(t0);
+        o.a = [a.wi, a.mature, a.pipeline, a.target, a.weekTarget, a.pace, a.week.done, a.week.talk, a.week.listen, a.allDone, a.elapsed, a.talkMin, a.listenMin];
+        o.eta = a.eta > t0 && a.lateWeeks === Math.round((a.eta - a.end) / DAY / 7);
+        const before = c1Progress(start - 3 * DAY); o.before = [before.started, before.weekTarget, before.elapsed];
+        const after = c1Progress(start + 200 * DAY); o.after = after.finished;
+        // aucun rythme : pas d'estimation inventée
+        localStorage.setItem('srs_revlog', '[]'); try { srsRevlogInvalidateCache(); } catch(e) {}
+        const none = c1Progress(t0); o.none = [none.pace, none.eta];
+        openStats('en'); o.shown = !!document.querySelector('#stats-content .c1d');
+        openStats('es'); o.hidden = !document.querySelector('#stats-content .c1d');
+        return o;
+      });
+      ok('semaine, mots acquis, cartes en cours, rythme et régularité sont justes', JSON.stringify(r.a) === JSON.stringify([1, 20, 40, 690, 85, 2, 1, 2, 1, 2, 11, 50, 15]), JSON.stringify(r.a));
+      ok('la date estimée découle du rythme ; sans nouvelle carte, pas d\'estimation', r.eta && JSON.stringify(r.none) === JSON.stringify([0, null]), JSON.stringify(r.none));
+      ok('avant le début et après la fin du programme', JSON.stringify(r.before) === JSON.stringify([false, 0, 0]) && r.after === true, JSON.stringify(r.before));
+      ok('le suivi C1 n\'apparaît que dans le tableau de bord anglais', r.shown && r.hidden && p.errs.length === 0, p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('mots')) {
+      console.log('\nMots notés dans l\'appli (« + mot »)');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const o = {}; localStorage.removeItem('pending_words');
+        selectLang('en'); openPath('en');
+        o.fabPath = document.getElementById('pw-fab').classList.contains('show');
+        const deck = getDeckForLang('en')[0].en, unit = COURSES.es.units[0].w[0][0];
+        o.add = pwAdd('  zzz  newword ', 'en', 'vu  quelque part').ok === true && pwLoad()[0].w === 'zzz newword' && pwLoad()[0].c === 'vu quelque part';
+        o.dupList = pwAdd('ZZZ newword', 'en').dup === 'list';
+        o.dupDeck = pwAdd(deck.toUpperCase(), 'en').dup === 'app';
+        o.dupUnit = pwAdd('  ' + unit, 'es').dup === 'app';
+        o.otherLang = pwAdd(deck, 'fr').ok === true;        // un mot français n'est pas comparé aux paquets
+        o.empty = pwAdd('   ', 'en').empty === true;
+        o.count = pwLoad().length;
+        pwOpen();
+        o.sheet = document.getElementById('crs-modal').classList.contains('show') && document.querySelectorAll('.pw-item').length === 2;
+        document.getElementById('pw-word').value = deck; pwSetLang('en'); pwSubmit();
+        o.warns = !!document.querySelector('.pw-msg.dup') && pwLoad().length === 2;
+        o.badge = document.getElementById('pw-fab-n').textContent === '2';
+        o.exported = JSON.stringify(buildProgressExport().pending_words) === JSON.stringify(pwLoad());
+        o.text = pwText().includes('zzz newword — vu quelque part');
+        // un mot arrivé dans l'appli quitte la liste
+        const list = pwLoad(); list.push({ w: deck, l: 'en', t: 1 }); localStorage.setItem('pending_words', JSON.stringify(list));
+        o.cleaned = pwClean() === 1 && pwLoad().length === 2;
+        pwRemove(pwLoad()[0].t); o.removed = pwLoad().length === 1;
+        crsCloseModal(); openSRS('en');
+        o.fabSrs = document.getElementById('pw-fab').classList.contains('show');
+        return o;
+      });
+      ok('le bouton « + mot » est sur Parcours, pas sur Réviser', r.fabPath && !r.fabSrs);
+      ok('un mot s\'ajoute, espaces nettoyés, avec son contexte', r.add && r.empty && r.count === 2 && r.otherLang, JSON.stringify(r));
+      ok('un mot déjà dans l\'appli ou déjà noté est refusé', r.dupList && r.dupDeck && r.dupUnit && r.warns, JSON.stringify(r));
+      ok('la fenêtre liste les mots et le compteur suit', r.sheet && r.badge && r.text && r.removed, JSON.stringify(r));
+      ok('la liste part dans la sauvegarde et se vide des mots arrivés dans l\'appli', r.exported && r.cleaned && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('conjugaison')) {
+      console.log('\nConjugaison (cartes et leçons)');
+      const p = await open(browser, base);
+      const r = await p.evaluate(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms)), o = {};
+        o.judge = [conjJudge('tuve', 'tuve'), conjJudge(' Tuve. ', 'tuve'), conjJudge('hablo', 'habló'), conjJudge('tuvé', 'tuve'), conjJudge('tengo', 'tuve'), conjJudge('me acuerdo', 'me acuerdo')];
+        o.badSent = CONJ_SENT.filter(s => !CONJ_DB[s[0]] || !CONJ_DB[s[0]][s[1]] || !CONJ_DB[s[0]][s[1]][s[2]] || !conjPersonOk(s[1], s[2]) || s[3].split('___').length !== 2 || !s[3].includes(s[5]) || !s[4]).map(s => s[3]);
+        o.badDb = Object.keys(CONJ_DB).filter(v => CONJ_BASE_TENSES.concat(['perfecto', 'subj_imperfecto']).some(t => !CONJ_DB[v][t] || CONJ_DB[v][t].length !== 6 || CONJ_DB[v][t].some(f => !f)));
+        const cov = new Set(CONJ_SENT.map(s => s[0] + '|' + s[1]));
+        o.noSent = []; Object.keys(CONJ_DB).forEach(v => CONJ_TENSES.forEach(t => { if(CONJ_DB[v][t] && !cov.has(v + '|' + t)) o.noSent.push(v + '|' + t); }));
+        const D = CONJ_DB;
+        o.derived = [D.hacer.perfecto[0], D.levantarse.perfecto[3], D.decir.subj_imperfecto[3], D.ir.subj_imperfecto[1], D.hablar.subj_imperfecto[3], D.moverse.subj_imperfecto[0],
+          D.tener.imperativo[1], D.hacer.imperativo.join(','), D.levantarse.imperativo.slice(1).join(','), D.acordarse.imperativo[1], D.moverse.imperativo[2], D.ir.imperativo[3], String(D.hablar.imperativo[0]), String(D.poder.imperativo)];
+        o.pronouns = [conjAnswer(CONJ_SENT.find(s => s[6] === 'dámelo')), conjFill(CONJ_SENT.find(s => s[6] === 'vete')).slice(0, 5), conjCap('Ayer ___', 'tuve')];
+        // mode ustedes : vosotros n'est jamais demandé
+        conjSetUstedes(true);
+        o.ustedes = [conjPersonOk('presente', 4), conjPron('presente', 5), [0, 1, 2, 3, 4, 5, 6, 7].map(n => conjPrompt('conj:vivir|presente', { p: n }).person).includes(4), conjLessonPicks(27, 200).some(x => CONJ_SENT[x.c][2] === 4)];
+        conjSetUstedes(false);
+        o.vosotros = [conjPersonOk('presente', 4), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => conjPrompt('conj:hablar|futuro', { p: n }).person).includes(4)];
+        o.impNoYo = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].every(n => conjPrompt('conj:hablar|imperativo', { p: n }).person !== 0 && !!conjPrompt('conj:hablar|imperativo', { p: n }).answer);
+        localStorage.setItem('conj_srs', '{}'); conjInvalidateCache(); localStorage.setItem('conj_per_day', '10');
+        const vocab = Object.keys(srsLoad()).length;
+        srsState.sessionFilter = null;
+        o.es = srsBuildQueue('es').filter(c => c.conj).length; o.en = srsBuildQueue('en').filter(c => c.conj).length;
+        localStorage.setItem('conj_per_day', '0'); o.off = srsBuildQueue('es').filter(c => c.conj).length; localStorage.setItem('conj_per_day', '10');
+        // une carte : réponse fausse, puis juste
+        openSRS('es'); srsState.forceKey = 'conj:tener|preterito'; srsRefresh(); await wait(80);
+        o.shown = !!document.getElementById('conj-inp') && srsState.currentCard.key === 'conj:tener|preterito';
+        const expect = srsState.conjPrompt.answer;
+        document.getElementById('conj-inp').value = conjStrip(expect) === expect ? expect + 'x' : conjStrip(expect); conjCheck();
+        o.wrongBlocks = document.querySelector('#srs-grade-area .srs-grade-good').disabled && !document.querySelector('#srs-grade-area .srs-grade-again').disabled;
+        const logLen = srsRevlogLoad().length;
+        srsGrade(2); o.refused = srsRevlogLoad().length === logLen;
+        srsGrade(0); await wait(450);
+        const rec = conjLoad()['conj:tener|preterito'];
+        o.stored = !!rec && rec.reps > 0 && !('conj:tener|preterito' in srsLoad()) && Object.keys(srsLoad()).length === vocab;
+        o.logged = srsRevlogLoad().slice(-1)[0][0] === 'conj:tener|preterito';
+        o.samePerson = (rec.p || 0) === 0;
+        srsUndo(); await wait(80);
+        o.undone = !conjLoad()['conj:tener|preterito'] && srsRevlogLoad().length === logLen;
+        srsState.forceKey = 'conj:tener|preterito'; srsRefresh(); await wait(80);
+        document.getElementById('conj-inp').value = srsState.conjPrompt.answer; conjCheck();
+        o.rightAllows = !document.querySelector('#srs-grade-area .srs-grade-good').disabled;
+        srsGrade(2); await wait(450);
+        o.rotates = conjLoad()['conj:tener|preterito'].p === 1;
+        // sauvegarde
+        const b = buildProgressExport ? buildProgressExport() : null;
+        o.exported = !!(b && b.conj_srs && b.conj_srs['conj:tener|preterito']);
+        // une erreur en leçon rapproche la carte
+        const data = srsLoad(), k = Object.keys(data).find(x => x.startsWith('es:'));
+        if(k) {
+          Object.assign(data[k], srsNextState(srsNextState({ ...data[k], reps: 0, st: 'new' }, 3, k, Date.now() - 40 * 86400000), 2, k, Date.now() - 30 * 86400000));
+          data[k].due = Date.now() + 20 * 86400000; srsSave(data);
+          const mem = JSON.stringify([data[k].s, data[k].d, data[k].reps, data[k].interval]);
+          const word = k.slice(3);
+          const msg = crsMissToSrs('es', { t: 'ft', w: [word, 'x'] });
+          const c2 = srsLoad()[k]; o.bumped = (!!msg && c2.due <= srsStartOfToday() + 86400000 && JSON.stringify([c2.s, c2.d, c2.reps, c2.interval]) === mem) || ('état ' + data[k].st + ' ' + msg);
+        } else o.bumped = 'aucune carte étudiée';
+        o.lessonBump = conjBump('ser', 'subjuntivo') && conjLoad()['conj:ser|subjuntivo'].pri === 1;
+        // la carte lit la voix enregistrée (pas la voix du téléphone)
+        { let rec = null; const orig = playRecorded; playRecorded = (l, t) => { rec = t; return true; };
+          srsState.forceKey = 'conj:tener|preterito'; srsRefresh(); await wait(80); document.getElementById('conj-inp').value = srsState.conjPrompt.answer; conjCheck();
+          o.voice = !!rec && rec.includes(srsState.conjPrompt.answer); playRecorded = orig; srsGrade(2); await wait(450); }
+        o.picks = [0, 7, 14, 20].map(u => conjLessonPicks(u, 3).map(x => CONJ_SENT[x.c][1]));
+        // Atelier conjugaison : une partie par mode, réponses justes sauf la première
+        o.atelier = {};
+        for(const mode of ['mix', 'fill', 'qcm', 'table', 'mix:imperativo', 'table:imperativo', 'fill:subj_imperfecto', 'qcm:perfecto']) {
+          selectLang('es'); initCT(mode.split(':')[0]); ctChooseTense(mode.includes(':') ? mode.split(':')[1] : mode === 'mix' ? 'mix' : 'preterito'); ctSetDiff(0); ctStart();
+          let n = 0, first = true;
+          while(ct.phase === 'play' && n++ < 80) {
+            const ex = ct.exercises[ct.idx];
+            if(ex.type === 'qcm' || ex.type === 'identify') { const i = first ? ct.opts.findIndex(x => x !== ct.correctAnswer) : ct.opts.indexOf(ct.correctAnswer); document.querySelector(`#ct-body .opt[data-i="${i}"]`).click(); }
+            else if(ex.type === 'fill') document.getElementById('ct-input').value = first ? conjStrip(ct.correctAnswer) + 'x' : ct.correctAnswer.toUpperCase() === ct.correctAnswer ? ct.correctAnswer : ct.correctAnswer;
+            else document.querySelectorAll('#ct-body .cw-cell:not([readonly])').forEach(c => { c.value = first ? 'x' : ex.forms[+c.dataset.idx]; });
+            first = false;
+            ctAction(); ctAction(); await wait(5);
+          }
+          o.atelier[mode] = ct.phase === 'done' && ct.errors === 1 && ct.correct >= 8 && !!document.querySelector('.cw-done') && ct.missed.length === 1;
+        }
+        o.atelierStars = (ctGetStars().preterito || 0) >= 2;
+        return o;
+      });
+      ok('accents exigés : hablo ≠ habló', JSON.stringify(r.judge) === JSON.stringify(['ok', 'ok', 'accent', 'accent', 'ko', 'ok']), JSON.stringify(r.judge));
+      ok('chaque phrase a un blanc, un déclencheur et une forme connue', r.badSent.length === 0, r.badSent.slice(0, 4).join(' | '));
+      ok('chaque verbe a ses temps complets', r.badDb.length === 0, r.badDb.join(', '));
+      ok('chaque carte de conjugaison a au moins une phrase', r.noSent.length === 0, r.noSent.slice(0, 8).join(', '));
+      ok('temps calculés : passé composé, subjonctif imparfait, impératif', JSON.stringify(r.derived) === JSON.stringify(['he hecho', 'nos hemos levantado', 'dijéramos', 'fueras', 'habláramos', 'me moviera', 'ten', ',haz,haga,hagamos,haced,hagan', 'levántate,levántese,levantémonos,levantaos,levántense', 'acuérdate', 'muévase', 'vamos', 'null', 'undefined']), JSON.stringify(r.derived));
+      ok('impératif : pas de « yo », pronoms collés (dámelo), majuscule en début de phrase', r.impNoYo && JSON.stringify(r.pronouns) === JSON.stringify(['dámelo', '¡Vete', 'tuve']), JSON.stringify(r.pronouns));
+      ok('réglage ustedes : vosotros n\'est plus demandé ; par défaut il l\'est', JSON.stringify(r.ustedes) === JSON.stringify([false, 'ellos / ustedes', false, false]) && JSON.stringify(r.vosotros) === JSON.stringify([true, true]), JSON.stringify([r.ustedes, r.vosotros]));
+      ok('les cartes de conjugaison entrent dans Réviser en espagnol seulement, dans la limite du jour', r.es > 0 && r.es <= 10 && r.en === 0 && r.off === 0, `es ${r.es}, en ${r.en}, à 0 : ${r.off}`);
+      ok('la carte s\'affiche avec son champ de saisie', r.shown);
+      ok('réponse fausse : « Bien » et « Facile » sont bloqués', r.wrongBlocks && r.refused);
+      ok('la carte est rangée à part, sans toucher au vocabulaire', r.stored && r.logged && r.samePerson);
+      ok('annuler retire la carte et sa ligne d\'historique', r.undone);
+      ok('réponse juste : la personne demandée change au passage suivant', r.rightAllows && r.rotates);
+      ok('la sauvegarde contient les cartes de conjugaison', r.exported);
+      ok('une erreur en leçon fait revenir la carte demain, sans changer sa mémoire', r.bumped === true, String(r.bumped));
+      ok('un verbe raté en leçon passe en tête des nouvelles cartes', r.lessonBump);
+      ok('la carte de conjugaison lit la voix enregistrée', r.voice === true);
+      ok('les leçons ne demandent que des temps déjà vus', r.picks[0].every(t => t === 'presente') && r.picks[1].every(t => ['presente', 'preterito'].includes(t)) && r.picks[1].includes('preterito') && r.picks[2].includes('imperativo') && !r.picks[2].includes('subj_imperfecto') && r.picks.every(x => x.length === 3), JSON.stringify(r.picks));
+      ok('atelier conjugaison : une partie se joue jusqu\'au bout dans les 4 modes', Object.values(r.atelier).every(Boolean) && r.atelierStars && p.errs.length === 0, JSON.stringify(r.atelier) + ' ' + p.errs.join(' | '));
+      await p.close();
+    }
     if(want('srs')) {
       console.log('\nRévision espacée (FSRS)');
       const p = await open(browser, base);
@@ -219,6 +560,8 @@ const AUDIT = (min) => {
         return out;
       });
       for(const l of ['es', 'en', 'ln']) ok(`${l} : les ${r[l].n} mots ont une fiche`, r[l].missing.length === 0, 'sans fiche : ' + r[l].missing.slice(0, 12).join(', '));
+      const noTip = await p.evaluate(() => { const o = []; for(const l in CRS_FB) for(const w in CRS_FB[l]) if(!CRS_FB[l][w].tip) o.push(l + ':' + w); return o; });
+      ok('chaque fiche a son astuce « Pour retenir »', noTip.length === 0, noTip.slice(0, 12).join(', '));
       const shown = () => p.evaluate(() => document.getElementById('crs-modal').classList.contains('show') && document.getElementById('crs-modal-box').textContent.length > 20);
       await p.evaluate(() => { currentLang = 'en'; selectLang('en'); showScreen('screen-journal'); renderJournal('en'); const c = document.querySelector('#journal-content .journal-word-chip.has-fiche'); if(c) c.click(); });
       ok('un mot du journal ouvre sa fiche', await shown());
@@ -294,7 +637,7 @@ const AUDIT = (min) => {
           const u = COURSES[l].units.findIndex(x => x.free) >= 0 ? COURSES[l].units.findIndex(x => x.free) : 0;
           currentLang = l; crsStart(l, u, 0);
           const wait = ms => new Promise(r => setTimeout(r, ms)), scr = () => document.querySelector('.screen.active').id;
-          let i = 0, wrongDone = false;
+          let i = 0, wrongDone = false, wrongConj = false, sawConj = false;
           for(; i < 400 && crs && !crs.finished; i++) {
             const ex = crs.q[crs.i];
             if(!crs.checked && ['tf', 'ft', 'listen', 'fill', 'gq', 'readctx'].includes(ex.t)) {
@@ -302,6 +645,7 @@ const AUDIT = (min) => {
               if(!wrongDone && ex.opts.length > 1) { k = (k + 1) % ex.opts.length; wrongDone = true; }   // une erreur volontaire, pour tester ce chemin
               crsPick(k);
             } else if(!crs.checked && ex.t === 'dictee') { const el = document.getElementById('ls-dict-inp'); el.value = ex.w[0]; el.dispatchEvent(new Event('input', { bubbles: true })); }
+            else if(!crs.checked && ex.t === 'conj') { sawConj = true; const c = CONJ_SENT[ex.c], el = document.getElementById('ls-conj-inp'); el.value = wrongConj ? conjAnswer(c) : 'zzz'; wrongConj = true; }
             else if(!crs.checked && ex.t === 'freetr') { const el = document.getElementById('ls-freetr-inp'); el.value = ex.w[0]; el.dispatchEvent(new Event('input', { bubbles: true })); }
             else if(!crs.checked && ex.t === 'build') {
               const used = new Set();
@@ -312,9 +656,10 @@ const AUDIT = (min) => {
             }
             crsAction(); await wait(40);
           }
-          return { steps: i, finished: !!(crs && crs.finished), screen: scr(), done: (JSON.parse(localStorage.getItem('crs_prog') || '{}')[l] || {})[u] || 0 };
+          return { steps: i, finished: !!(crs && crs.finished), sawConj, screen: scr(), done: (JSON.parse(localStorage.getItem('crs_prog') || '{}')[l] || {})[u] || 0 };
         }, l);
         ok(`${l} : une leçon se joue jusqu'au bout sans erreur`, p.errs.length === 0 && res.finished, JSON.stringify(res) + ' ' + p.errs.join(' | '));
+        if(l === 'es') ok('es : la leçon contient de la conjugaison en contexte', res.sawConj === true);
         await p.close();
       }
     }
@@ -341,6 +686,40 @@ const AUDIT = (min) => {
         if(p.errs.length > n || steps < 3) broken.push(`${l}:${id} (${steps} actions) ${p.errs.slice(n).join(' | ')}`);
       }
       ok(`${list.length} histoires se jouent jusqu'au bout`, broken.length === 0, broken.join('\n      '));
+      await p.close();
+    }
+
+    if(want('mots')) {
+      console.log('\nMots en attente traités autrement au génère');
+      const p = await open(browser, base, { fn: () => localStorage.setItem('pending_words', JSON.stringify([
+        { w: 'eatch', l: 'en', t: 1 }, { w: 'step asside', l: 'en', t: 2 }, { w: 'with my friends', l: 'en', t: 3 }, { w: 'zzz pas encore traité', l: 'en', t: 4 }])) });
+      const r = await p.evaluate(() => { const n = pwClean(); return { n, left: pwLoad().map(x => x.w) }; });
+      ok('un mot intégré sous une autre forme (=>) ou laissé de côté (!) quitte la liste', r.n === 3 && JSON.stringify(r.left) === '["zzz pas encore traité"]', JSON.stringify(r));
+      await p.close();
+    }
+
+    if(want('rapport')) {
+      console.log('\nVersions idiomatiques des rapports');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => { const key = Object.keys(ORAL_IDIOMATIC)[0], [d, theme] = key.split('|');
+        localStorage.setItem('oral_reports', JSON.stringify([{ d, theme, lang: 'en', t: 1, n: { errors: 1, better: 0 } }]));
+        openOralTexts(); const t = document.querySelector('.ot-text.idio'); const tab = document.querySelectorAll('.ot-tab')[1]; if(tab) tab.click(); const st = document.querySelector('.ot-text.stress');
+        return { ok: !!t, bold: t ? t.querySelectorAll('b').length : 0, stress: !!st && !st.hidden && t.hidden && /[A-Z]{2,}/.test(st.textContent) && /\u2011/.test(st.textContent) }; });
+      ok('le rapport affiche sa version idiomatique (expressions en gras) et sa version « Rythme » (accents, tirets insécables)', r.ok && r.bold > 3 && r.stress, JSON.stringify(r));
+      await p.close();
+    }
+
+    if(want('pieges')) {
+      console.log('\nPièges des QCM');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const close = crsTooClose(['plant', 'usine, centrale (grand site) · C1 facility · C2 works'], ['factory', 'usine · C1 plant, facility · C2 works']);
+        const far = crsTooClose(['plant', 'usine, centrale (grand site) · C1 facility'], ['deter', 'dissuader · C1 discourage']);
+        const w = ['plant', 'usine, centrale (grand site) · C1 facility · C2 works'];
+        let bad = 0; for(let i = 0; i < 40; i++) crsDistract('en', w, 1, 3).forEach(v => { if(crsSenses(v).has('usine') || /\bplant\b/i.test(v)) bad++; });
+        return { close, far, bad };
+      });
+      ok('deux fiches « usine » ne servent pas de piège l\'une pour l\'autre', r.close && !r.far && r.bad === 0, JSON.stringify(r));
       await p.close();
     }
 

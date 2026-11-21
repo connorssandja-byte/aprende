@@ -34,7 +34,9 @@ js/                     la logique, découpée par domaine (26 fichiers, chargé
   en-oral.js              anglais oral : niveaux, prononciation, accent
   core.js                 état, navigation (showScreen), utilitaires
   games-basic.js, games-memory.js, games-words.js, sessions.js   les jeux
-  conjugation.js, conj-trainer.js      conjugaison espagnole
+  conjugation.js, conj-trainer.js      conjugaison espagnole (base CONJ_DB, jeux)
+  conj-cards.js           cartes de conjugaison dans Réviser, temps calculés, phrases à déclencheur (CONJ_SENT)
+  conj-sentences.js       suite de CONJ_SENT : une phrase par carte, au format compact
   journal.js              journal des mots (JOURNAL_SESSIONS) et règles de grammaire
   backup.js               sauvegarde / restauration, bouton « génère »
   srs.js                  révision espacée FSRS-6, écran Réviser, planning, fiches
@@ -44,6 +46,10 @@ js/                     la logique, découpée par domaine (26 fichiers, chargé
   stories.js              histoires (STORIES)
   settings.js             réglages et notifications
   plan-c1.js              programme C1 (rappels de l'accueil)
+  extra-cards.js          cartes en plus dans Réviser : production et écoute (paquet extra_srs)
+  leech.js                atelier des cartes difficiles (entraînement libre)
+  oral-reports.js         import des rapports d'oral (Gemini, ChatGPT) vers les mots en attente
+  pending.js              mots notés dans l'appli (« + mot »), en attente du génère
   init.js                 démarrage (initApp)
 tests/run.js            tests automatiques (voir §10)
 courses/es.js, en.js, ln.js     cours structurés (sections, unités, mots, mini-grammaire)
@@ -103,6 +109,12 @@ Une copie de l'appli n'en a pas besoin : mettre `firebase: false`.
 | `es_mastered`, `en_mastered`, `ln_mastered`, `mastered` | mots maîtrisés dans les jeux |
 | `crs_prog`, `crs_resume`, `crs_added` | progression dans les cours |
 | `pron_srs`, `grammar_srs` | révision de la prononciation (anglais) et des règles de grammaire |
+| `srs_new_per_day_<langue>` | limite de nouvelles cartes par jour, propre à chaque langue (`srs_new_per_day` = ancienne limite commune, valeur de départ) |
+| `extra_srs`, `xc_<prod|ecoute>_per_day_<langue>` | cartes en plus (`prod:en:mot`, `ecoute:en:mot`) et leur limite par jour |
+| `oral_reports` | rapports d'oral importés : `[{d, src, lang, theme, level, priority, n, added, raw}]` (60 derniers) |
+| `c1_log` | programme C1 : tâches cochées par jour |
+| `pending_words` | mots notés avec « + mot » : `[{w, l, c, t}]`, `l` = `es`, `en`, `ln` ou `fr` (à traduire vers les deux) |
+| `conj_srs`, `conj_per_day`, `conj_ustedes` | cartes de conjugaison espagnole (`conj:verbe|temps`), leur limite par jour, et le choix vosotros / ustedes |
 | `rpg` | héros, or, inventaire, quêtes |
 | `genere_sent` | semaine du dernier envoi « génère » |
 | `aprende_sfx`, `aprende_vibe`, `aprende_notif` | réglages sons, vibrations, notifications |
@@ -172,6 +184,8 @@ Chaque unité a 6 nœuds (`CRS_NODES`) : 3 leçons, révision, boss, coffre. Les
 
 `courses/feedback.js` déclare `CRS_FB = { es: {}, ln: {}, en: {} }` et `CRS_WEEK` (bilan de la semaine) ;
 les autres fichiers complètent avec `Object.assign(CRS_FB.<lang>, { … })`.
+`courses/feedback_tips.js`, chargé en dernier, ajoute l'astuce `tip` aux fiches qui n'en ont pas, sans
+toucher au reste. Le test `fiches` vérifie que chaque fiche a son astuce.
 
 ```js
 "mot": {
@@ -221,6 +235,59 @@ STORIES.es = [{ id, title, desc, level, chars: { T: ['🧑', 'Tú'], L: ['👩',
 **Conséquence importante** : renommer un mot dans les données crée une nouvelle carte. Corriger une
 orthographe est sans danger (la migration suit la casse), changer le mot lui-même repart de zéro.
 
+### Cartes en plus : production et écoute (`js/extra-cards.js`)
+
+- Elles s'ajoutent aux cartes de base, sans les remplacer. Paquet à part `extra_srs`, clés
+  `prod:<langue>:<mot>` et `ecoute:<langue>:<mot>`, même FSRS et même historique que le reste.
+- `xcQueue(lang)` est mêlée à la file par `srsBuildQueue`. Une carte en plus n'est créée que si la carte
+  de base est bien connue (intervalle ≥ 7 jours pour la production, ≥ 4 pour l'écoute), 4 nouvelles par
+  type et par jour au plus, et jamais le jour où la carte de base (ou l'autre carte en plus du même mot)
+  est révisée.
+- Production : le français est affiché, on tape le mot ou on le dit puis on révèle. `xcJudgeWord` accepte
+  l'article ou « to » en moins, une variante « a / b », une lettre d'écart ; en espagnol l'accent compte.
+- Écoute (espagnol, anglais) : `xcListen` choisit la phrase d'exemple si elle a une voix enregistrée, sinon
+  le mot. Un mot sans voix n'a pas de carte d'écoute.
+- Réponse fausse : seulement « Encore » ou « Difficile ». Révélée sans rien taper : on se note soi-même.
+
+### Atelier des cartes difficiles (`js/leech.js`)
+
+`lzList(lang)` : sangsues, puis cartes oubliées au moins 2 fois. L'atelier montre l'astuce, le mot et les
+pièges, puis teste (8 cartes). Il ne modifie ni `srs_data` ni `srs_revlog`.
+
+### Rapports d'oral (`js/oral-reports.js`)
+
+`C1_PLAN.reportFormat` fixe le format du rapport (bloc `=== RAPPORT APRENDE ===`, sections `ERREURS:`,
+`A DIRE PLUTOT:`, `MOTS FRANCAIS:`, `VOCABULAIRE:`, `PRONONCIATION:`…). Deux consignes le contiennent :
+`audioPrompt`, `freePrompt` et `readPrompt` (Gemini, envoyées avec un enregistrement : thème de la semaine,
+vocal libre, lecture d'un texte) et `chatPrompt` (ChatGPT, conversation ; on écrit
+RAPPORT à la fin). `orParse` lit le rapport collé, tolère le texte autour et le gras ; les éléments cochés
+partent dans `pending_words`, le rapport dans `oral_reports`, et la conversation du jour est cochée.
+
+### Conjugaison espagnole (`js/conj-cards.js`)
+
+- Une carte = un verbe + un temps, clé `conj:tener|preterito`, rangée dans `conj_srs` (jamais dans
+  `srs_data`). Même algorithme FSRS, même historique (`srs_revlog`, clé préfixée `conj:`).
+- `srsBuildQueue('es')` y mêle les cartes renvoyées par `conjQueue()` : au plus `conj_per_day`
+  cartes par jour (révisions d'abord), dont au plus `CONJ_NEW_MAX` nouvelles.
+- La carte se tape. `conjJudge()` exige les accents (`hablo` ≠ `habló`) ; une réponse fausse ne peut
+  être notée que « Encore » ou « Difficile ». À chaque réussite, la personne demandée change (`p`).
+- Neuf temps. Six sont écrits à la main dans `CONJ_DB` (`CONJ_BASE_TENSES`) ; `conjDerive()` en calcule
+  trois au chargement : `perfecto` (haber + participe, irréguliers dans `CONJ_PART`), `subj_imperfecto`
+  (à partir de « ellos » au prétérit : dijeron → dijera) et `imperativo` (tú, usted, nosotros, vosotros,
+  ustedes ; pas de « yo », donc `null` au rang 0 ; verbes sans ordre naturel dans `CONJ_NO_IMP`).
+  Ajouter un verbe = ses six temps de base, plus son participe ou son impératif « tú » s'ils sont irréguliers.
+- `CONJ_SENT` : phrases à déclencheur `[verbe, temps, personne, phrase avec ___, traduction, déclencheur]`,
+  plus une réponse écrite à la main en 7ᵉ position pour l'impératif avec pronoms (`dámelo`). Sinon la forme
+  attendue vient de `CONJ_DB` (`conjAnswer`). Les 148 premières sont dans `conj-cards.js`, la suite dans
+  `conj-sentences.js` (une ligne `verbe|personne|phrase|traduction|déclencheur`). On n'ajoute qu'à la fin :
+  les leçons en cours repèrent une phrase par son rang. Le test `conjugaison` vérifie chaque phrase et
+  que chaque carte en a au moins une.
+- `conj_ustedes` = `1` : la 2ᵉ personne du pluriel (vosotros) n'est plus demandée (`conjPersonOk`).
+- Leçons espagnoles : `conjLessonPicks(u, n)` ajoute 2 ou 3 exercices `{t:'conj', c}` limités aux
+  temps déjà vus (`conjTensesForUnit`). Pour ajouter un verbe : une entrée dans `CONJ_DB` suffit.
+- Une erreur en leçon (`crsMissToSrs`) avance la carte du mot au lendemain, sans toucher à sa
+  mémoire, et met le verbe raté en tête des nouvelles cartes de conjugaison (`conjBump`).
+
 ---
 
 ## 7. Voix
@@ -240,7 +307,7 @@ orthographe est sans danger (la migration suit la casse), changer le mot lui-mê
 | `voix_google.py` | génère les voix anglaises et espagnoles avec Google Cloud Text-to-Speech (Chirp 3 HD : Puck et Aoede en anglais, Achird et Aoede en espagnol). Lancé sur l'ordinateur de l'apprenant ; la clé est demandée au lancement. Lit `voix_textes.json`. |
 | `voix_textes.json` | liste des textes à enregistrer `{l, k, s, id, v}` |
 | `voix_lingala.py`, `voix_ln.json` | essai de voix lingala avec l'API Gemini (AI Studio). En pause : le quota gratuit est très faible. |
-| `voix_collect.js` | liste les textes de l'appli sans enregistrement (chemins à adapter) |
+| `genere.js` | outil du « génère » : doublons, vérifications, liste des voix, rangement des mp3, cache (§9) |
 | `voix_gen.py` | ancienne génération locale (Piper + vérification Whisper) |
 | `voix_test.py` | comparaison Google / ElevenLabs |
 
@@ -259,7 +326,7 @@ entrées dans `AUDIO_MAP`. Coût Google Chirp 3 HD : 1 million de caractères gr
   le texte courant, `--fx-paper` / `--fx-panel` / `--fx-field` pour les fonds, une palette par langue.
 - Mode clair ou sombre : `body.dark`, réglage `aprende_theme` (`auto`, `light`, `dark` ; `auto` suit le système),
   appliqué par `fxApplyTheme()` et dès le chargement par un petit script dans `index.html` (pas de flash).
-- Fonds d'écran : `#fx-wall` (fixe, sous tout le contenu), `img/wall-en.jpg`, `img/wall-es-dark.jpg` (sombre) et `img/wall-es-light.jpg` (clair) avec un voile de la
+- Fonds d'écran : `#fx-wall` (fixe, sous tout le contenu), `img/wall-<langue>-light.jpg` (mode clair) et `img/wall-<langue>-dark.jpg` (mode sombre), pour `en`, `es` et `ln`, (clair) avec un voile de la
   couleur du thème ; réglage `aprende_wall` (`0` = désactivé). Pour une nouvelle langue : ajouter `img/wall-<lang>.jpg`
   et les deux règles `body.pop.wall.t-<lang> #fx-wall` (clair et sombre).
 
@@ -267,19 +334,39 @@ entrées dans `AUDIO_MAP`. Coût Google Chirp 3 HD : 1 million de caractères gr
 
 ## 9. Le « génère » (cycle hebdomadaire)
 
-1. L'apprenant note ses mots dans une conversation Claude au fil de la semaine.
-2. Le vendredi, le bouton **génère** de l'appli exporte la sauvegarde et copie le mot « génère » :
-   l'apprenant dépose le fichier dans la conversation Claude.
-3. Claude produit et pousse dans le dépôt :
+1. L'apprenant note ses mots au fil de la semaine : dans l'appli (bouton **+ mot**, hors connexion,
+   `js/pending.js`, liste `pending_words`) ou dans une conversation Claude.
+2. Le vendredi, le bouton **génère** de l'appli exporte la sauvegarde (qui contient `pending_words`)
+   et copie le mot « génère » : l'apprenant dépose le fichier dans la conversation Claude.
+3. Claude trie la liste, puis produit et pousse dans le dépôt :
    - les cartes : paquet (`VOCAB` / `ENGLISH` / `LINGALA`) ou session de `JOURNAL_SESSIONS` ;
    - une ou plusieurs unités thématiques dans la section « Perso » de `courses/<lang>.js` ;
-   - une fiche par nouveau mot (`courses/feedback_*.js`) ;
+   - une fiche par nouveau mot (`courses/feedback_*.js`), astuce « Pour retenir » comprise ;
    - les exemples, les phrases de prononciation (`PRON_DATA`), une histoire (`STORIES`) qui réemploie les mots ;
    - le bilan `CRS_WEEK`, à partir des cartes les plus ratées de la sauvegarde ;
-   - les voix (script lancé par l'apprenant), puis `AUDIO_MAP` ;
-   - **la version du cache** : `CACHE_NAME` dans `sw.js` (`aprende-vNN`), à incrémenter à chaque
-     mise en ligne, sinon les téléphones gardent l'ancienne version.
-4. Vérifications avant de pousser : `node tests/run.js` (§10), chaque nouveau mot a sa fiche, rien ne casse les cartes existantes (§6).
+   - une version idiomatique de chaque rapport d'oral anglais (`courses/oral_idiomatic.js`, clé « date|thème »), avec les expressions de l'appli en gras ;
+   - les voix (script lancé par l'apprenant), puis `AUDIO_MAP`.
+
+### L'outil `tools/genere.js`
+
+| Commande | Rôle |
+|---|---|
+| `node tools/genere.js doublons sauvegarde.json` | pour chaque mot noté : *nouveau*, *DÉJÀ* (avec l'endroit) ou *proche*. Accepte aussi `en:"pay off\|hook" es:lujo` ou un fichier texte `langue: mot` |
+| `node tools/genere.js complet [liste] [sauvegarde.json]` | **le contrôle du génère** : pour chaque mot de la liste `tools/genere/AAAA-MM-JJ.txt`, il faut une unité, une traduction, un exemple traduit, une fiche avec astuce, les équivalents C1 (anglais), la variété (espagnol, lingala), les voix. Autour : unités `free: true`, histoire qui réemploie les mots, `CRS_WEEK` daté, mots notés dans l'appli tous dans la liste. Format de la liste : `tools/genere/LISEZMOI.md` |
+| `node tools/genere.js traites` | écrit `courses/genere_traites.js` : les formes notées puis intégrées autrement (`=>`) ou laissées de côté (`!`) dans les listes. L'appli s'en sert pour les retirer de « Mots en attente » ; `complet` refuse le génère si ce fichier n'est pas à jour |
+| `node tools/genere.js verif` | les fichiers se chargent ; **aucun compteur ne baisse depuis le dernier commit** (mots, fiches, unités, histoires, voix : un fichier tronqué est vu tout de suite) ; aucun mot renommé ; format des unités, fiches, histoires ; chaque voix a son fichier ; `sw.js` à jour ; aucune clé dans le dépôt |
+| `node tools/genere.js voix` | liste ce que l'appli peut lire et qui n'a pas d'enregistrement, et l'ajoute à `tools/voix_textes.json` (marqué `n:1`) |
+| `node tools/genere.js audio <dossier ou .zip>` | range les mp3 reçus dans `audio/<langue>/` et complète `audio/manifest.js` |
+| `node tools/genere.js cache` | incrémente `CACHE_NAME` dans `sw.js` (une seule fois par mise en ligne) |
+| `node tools/genere.js pret` | `verif` + tests automatiques (§10). **À lancer avant chaque `git push`.** |
+
+`voix` et `pret` demandent Playwright (`NODE_PATH=$(npm root -g)`), les autres commandes rien.
+
+`pret` lance `complet` tout seul dès qu'une liste récente existe et que les cours ont changé, ainsi que
+`tests/genere.js` (les tests de l'outil lui-même).
+
+Ordre type : écrire la liste → `doublons` → rédaction des données → `traites` → `complet` → `voix` → (voix générées sur le PC) → `audio` →
+`cache` → `pret` → `git push`.
 
 ---
 
@@ -304,7 +391,7 @@ python3 -m http.server 8000      # à la racine du dépôt
   `fiches` (chaque mot a sa fiche), `audio` (chaque voix de l'index existe), `progression`
   (les cartes existantes ne bougent pas), `ecrans` (tous les écrans, clair et sombre, et lisibilité
   de chaque texte sur son fond ; détail avec `node tests/run.js ecrans --contraste`), `lecons`,
-  `histoires`, `sauvegarde`. À lancer avant chaque mise en ligne.
+  `histoires`, `conjugaison`, `bonus`, `rapport`, `difficiles`, `mots`, `c1`, `sauvegarde`. À lancer avant chaque mise en ligne.
 - Tester avec une sauvegarde réelle : la restaurer depuis Réglages, ou l'injecter dans
   `localStorage` avec un navigateur automatisé (Playwright).
 - Publier : pousser sur la branche servie par GitHub Pages, après avoir incrémenté `CACHE_NAME`.

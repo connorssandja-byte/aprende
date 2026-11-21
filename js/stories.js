@@ -4,6 +4,37 @@
 // ═══════════════════════════════════════════════
 const STORIES = {
   es: [
+    { id: 'lujo', title: '✨ Un lujo de tarde', desc: 'Une sortie avec Lucía : chaussures neuves, oranges et concours télé.', level: 'B1',
+      chars: { T: ['🧑', 'Tú'], L: ['👩', 'Lucía'] },
+      steps: [
+        { type: 'line', who: 'L', text: '¡Qué zapatillas tan bonitas! ¿Son nuevas?', tr: 'Quelles jolies baskets ! Elles sont neuves ?' },
+        { type: 'choice', who: 'T', prompt: 'Tu les portes pour la première fois. Tu réponds :', opts: [
+          { text: 'Sí, hoy las estoy estrenando.', tr: 'Oui, je les étrenne aujourd\'hui.', best: true, note: 'Estrenar = porter pour la première fois. Le mot exact.',
+            then: [{ type: 'line', who: 'L', text: '¡Pues qué lujo! Te quedan genial.', tr: 'Eh bien, quel luxe ! Elles te vont super bien.' }] },
+          { text: 'Sí, hoy las estoy entrenando.', tr: '(confusion) Oui, je les entraîne aujourd\'hui.', ok: false, note: 'Entrenar = s\'entraîner. Étrenner = estrenar. Une lettre d\'écart.',
+            then: [{ type: 'line', who: 'L', text: '¿Entrenando? ¿Las zapatillas van al gimnasio? Querrás decir estrenando.', tr: 'Tu les entraînes ? Les baskets vont à la salle ? Tu veux dire que tu les étrennes.' }] },
+          { text: 'Sí, es la primera vez que las llevo.', tr: 'Oui, c\'est la première fois que je les porte.', note: 'Correct et clair. Un Espagnol dirait simplement « las estoy estrenando ».',
+            then: [{ type: 'line', who: 'L', text: 'Se nota, están impecables.', tr: 'Ça se voit, elles sont impeccables.' }] },
+        ] },
+        { type: 'line', who: 'L', text: 'Vamos al mercado, que quiero comprar naranjas para el zumo.', tr: 'Allons au marché, je veux acheter des oranges pour le jus.' },
+        { type: 'q', prompt: '« Naranjas » son…', opts: ['Des citrons', 'Des oranges', 'Des pêches'], ans: 1 },
+        { type: 'line', who: 'L', text: 'Luego, en casa, vemos un concurso en la tele. Mi abuela no se pierde ni uno.', tr: 'Ensuite, à la maison, on regarde un jeu télé. Ma grand-mère n\'en rate pas un.' },
+        { type: 'choice', who: 'T', prompt: 'Le jeu télé est un concours de beauté pour chiens. Tu demandes :', opts: [
+          { text: '¿De qué raza es el perro que va ganando?', tr: 'Le chien qui est en tête, il est de quelle race ?', best: true, note: 'Pour un animal : ¿de qué raza es? Naturel et précis.',
+            then: [{ type: 'line', who: 'L', text: 'Es un galgo. ¡Qué belleza de animal!', tr: 'C\'est un lévrier. Quelle beauté, cet animal !' }] },
+          { text: '¿De qué rasa es el perro?', tr: '(orthographe) Il est de quelle race, le chien ?', ok: false, note: 'Ça s\'écrit raza, et en Espagne le z se prononce comme le th anglais.',
+            then: [{ type: 'line', who: 'L', text: 'Raza, con zeta. Es un galgo. ¡Qué belleza!', tr: 'Raza, avec un z. C\'est un lévrier. Quelle beauté !' }] },
+        ] },
+        { type: 'line', who: 'L', text: 'Mira, el ganador se lleva un viaje de lujo. Y el perro… atrapa la pelota al vuelo.', tr: 'Regarde, le gagnant remporte un voyage de luxe. Et le chien… attrape la balle au vol.' },
+        { type: 'q', prompt: '« Atrapa la pelota » veut dire…', opts: ['Il lance la balle', 'Il attrape la balle', 'Il perd la balle'], ans: 1 },
+        { type: 'choice', who: 'T', prompt: 'Dernier mot :', opts: [
+          { text: 'Este programa te atrapa, no puedo dejar de verlo.', tr: 'Cette émission te scotche, je n\'arrive pas à arrêter de la regarder.', best: true, note: 'Atrapar au sens figuré : captiver. Très naturel.',
+            then: [{ type: 'line', who: 'L', text: 'Te lo dije. Mi abuela tiene buen gusto.', tr: 'Je te l\'avais dit. Ma grand-mère a bon goût.' }] },
+          { text: 'Este programa es una lujuria.', tr: '(faux ami) Cette émission est une luxure.', ok: false, note: 'La lujuria = la luxure ! Le luxe = el lujo : « es un lujo ».',
+            then: [{ type: 'line', who: 'L', text: '¿Una lujuria? ¡Será un lujo! Qué vergüenza, jaja.', tr: 'Une luxure ? Tu veux dire un luxe ! La honte, haha.' }] },
+        ] },
+      ]
+    },
     { id: 'partido', title: '🔀 Rumbo al partido', desc: 'En route pour le match avec Lucía. À toi de choisir tes répliques : l\'histoire suit tes choix.', level: 'B2',
       chars: { T: ['🧑', 'Tú'], L: ['👩', 'Lucía'] },
       steps: [

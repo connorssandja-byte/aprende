@@ -1,5 +1,5 @@
 // ¡Aprende! Service Worker v15 — stale-while-revalidate for instant updates
-const CACHE_NAME = 'aprende-c4';
+const CACHE_NAME = 'aprende-c5';
 const ASSETS = [
   './',
   'index.html',
@@ -28,6 +28,12 @@ const ASSETS = [
   'js/features.js',
   'js/stories.js',
   'js/conj-trainer.js',
+  'js/conj-cards.js',
+  'js/conj-sentences.js',
+  'js/extra-cards.js',
+  'js/leech.js',
+  'js/oral-reports.js',
+  'js/pending.js',
   'js/init.js',
   'js/sfx.js',
   'js/settings.js',
@@ -46,11 +52,17 @@ const ASSETS = [
   'courses/feedback_es_deck2.js',
   'courses/feedback_es_deck3.js',
   'courses/feedback_ln_deck.js',
+  'courses/feedback_tips.js',
+  'courses/genere_traites.js',
+  'courses/oral_idiomatic.js',
   'audio/manifest.js',
   'manifest.json',
-  'img/wall-en.jpg',
+  'img/wall-en-dark.jpg',
+  'img/wall-en-light.jpg',
   'img/wall-es-dark.jpg',
-  'img/wall-es-light.jpg'
+  'img/wall-es-light.jpg',
+  'img/wall-ln-dark.jpg',
+  'img/wall-ln-light.jpg'
 ];
 
 self.addEventListener('install', e => {

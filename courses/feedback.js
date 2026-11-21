@@ -83,7 +83,7 @@ const CRS_FB = {
 
     // ── Adverbial phrases — Contraste ──
     "that being said": {
-      alt: [["that said", "version courte, très courante"], ["having said that"], ["with that said"], ["even so", "= malgré ça"], ["still", "oral, en tête de phrase"]],
+      alt: [["that said", "version courte, très courante"], ["with that being said", "même sens, avec with en tête"], ["having said that"], ["with that said"], ["even so", "= malgré ça"], ["still", "oral, en tête de phrase"]],
       err: [["that been said", "BEING (en train d'être), pas « been »."], ["this said", "Calque de « ceci dit ». L'anglais utilise THAT : that said."], ["it said", "L'expression est « that said » / « that being said »."]]
     },
     "having said that": {

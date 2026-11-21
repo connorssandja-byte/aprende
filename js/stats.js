@@ -83,12 +83,16 @@ function renderStats() {
     <div class="dash-kpi k-sky"><div class="dash-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="dash-ring-bg"/><circle cx="32" cy="32" r="26" class="dash-ring-fg" stroke-dasharray="${(C * ring / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><b>${retention === null ? '—' : retention + '<small>%</small>'}</b></div><div class="dash-kpi-lbl">rétention sur 30 jours</div><div class="dash-kpi-sub">${retention === null ? 'pas encore de données' : 'objectif : 90 %'}</div></div>
   </div>`;
 
+  // Anglais : où j'en suis dans le programme C1
+  if(lang === 'en') { try { html += c1DashHTML(); } catch(e) { console.warn('[C1] tableau de bord', e); } }
+
   // Mon paquet : répartition des cartes
   const segs = [['mature', 'Acquises', '≥ 21 jours', cnt.mature], ['young', 'Jeunes', '< 21 jours', cnt.young], ['learn', 'En apprentissage', 'vues récemment', cnt.learn], ['new', 'Nouvelles', 'pas encore vues', cnt.new]];
   const totalC = Math.max(1, cards.length);
   html += `<div class="stx-card"><div class="stx-h">Mon paquet <span class="stx-hsub">${studied} carte${studied > 1 ? 's' : ''} étudiée${studied > 1 ? 's' : ''} sur ${cards.length}</span></div>
     <div class="dash-stack">${segs.map(s => s[3] ? `<i class="sg-${s[0]}" style="flex:${s[3]}" data-v="${s[3]} carte${s[3] > 1 ? 's' : ''}" data-l="${s[1]}" tabindex="0"></i>` : '').join('')}</div>
     <div class="dash-legend">${segs.map(s => `<div class="dash-leg"><i class="sg-${s[0]}"></i><div><b>${s[1]}</b><span>${s[2]}</span></div><strong>${s[3]}<small>${Math.round(100 * s[3] / totalC)} %</small></strong></div>`).join('')}</div>
+    ${(typeof lzList === 'function' && lzList(lang).length) ? `<button class="dash-go lz-go" onclick="lzOpen(statsLang)">🩸 ${lzList(lang).length} carte${lzList(lang).length > 1 ? 's' : ''} difficile${lzList(lang).length > 1 ? 's' : ''} · ouvrir l'atelier</button>` : ''}
     ${cnt.leech ? `<div class="dash-note">🩸 ${cnt.leech} carte${cnt.leech > 1 ? 's' : ''} difficile${cnt.leech > 1 ? 's' : ''} (ratée${cnt.leech > 1 ? 's' : ''} souvent)</div>` : ''}
   </div>`;
 
@@ -303,10 +307,17 @@ function srsRevlogInvalidateCache() { _srsRevlogCache = null; }
 function srsStartOfToday() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); }
 
 // ── Limite de nouvelles cartes par jour (par langue) ──
-function srsNewPerDay() { const v = parseInt(localStorage.getItem('srs_new_per_day'), 10); return isNaN(v) ? SRS_CFG.defaultNewPerDay : v; }
-function srsSetNewPerDay(delta) {
-  const v = Math.min(100, Math.max(0, srsNewPerDay() + delta));
-  localStorage.setItem('srs_new_per_day', String(v));
+// Chaque langue a sa limite (« srs_new_per_day_en »…). Sans réglage propre, elle reprend l'ancienne limite commune.
+function srsNewPerDay(lang) {
+  lang = lang || (typeof srsState !== 'undefined' && srsState.lang) || currentLang;
+  let v = parseInt(localStorage.getItem('srs_new_per_day_' + lang), 10);
+  if(isNaN(v)) v = parseInt(localStorage.getItem('srs_new_per_day'), 10);
+  return isNaN(v) ? SRS_CFG.defaultNewPerDay : v;
+}
+function srsSetNewPerDay(delta, lang) {
+  lang = lang || srsState.lang || currentLang;
+  const v = Math.min(100, Math.max(0, srsNewPerDay(lang) + delta));
+  localStorage.setItem('srs_new_per_day_' + lang, String(v));
   srsRefresh();
 }
 function srsIntroducedToday(lang) {
@@ -338,11 +349,17 @@ function srsBuildQueue(lang) {
     else if(srsIsIntraday(e)) (e.due <= now ? learnNow : learnLater).push(e);
     else if(srsIsDue(e)) reviews.push(e);
   });
+  // Conjugaison espagnole : ses cartes se mêlent aux mots (hors session filtrée)
+  const cj = (lang === 'es' && !filter && typeof conjQueue === 'function') ? conjQueue(now) : null;
+  if(cj) { learnNow.push(...cj.learnNow); learnLater.push(...cj.learnLater); }
+  // Cartes en plus (production, écoute) : paquet à part, mêlées aux révisions
+  const xq = (!filter && typeof xcQueue === 'function') ? xcQueue(lang, now) : null;
+  if(xq) { learnNow.push(...xq.learnNow); learnLater.push(...xq.learnLater); }
   // Familles déjà vues aujourd'hui ou déjà présentes dans la file
   const start = srsStartOfToday();
   const fams = new Set(srsRevlogLoad().filter(r => r[1] >= start && r[0].startsWith(lang + ':')).map(r => srsFamilyKey(r[0].split(':').slice(1).join(':'))));
   [...learnNow, ...learnLater, ...reviews].forEach(e => fams.add(srsFamilyKey(e.word)));
-  const baseLimit = filter ? Infinity : Math.max(0, srsNewPerDay() - srsIntroducedToday(lang));
+  const baseLimit = filter ? Infinity : Math.max(0, srsNewPerDay(lang) - srsIntroducedToday(lang));
   const limit = baseLimit + (srsState._extraNew || 0);
   const picked = []; let buried = 0;
   for(const e of shuffle(news)) {
@@ -351,6 +368,9 @@ function srsBuildQueue(lang) {
     if(fams.has(f)) { buried++; continue; }
     fams.add(f); picked.push(e);
   }
+  // les nouvelles cartes de conjugaison passent en tête, pour arriver dès le début de la séance
+  if(cj) { reviews.push(...cj.reviews); picked.unshift(...cj.news); }
+  if(xq) reviews.push(...xq.reviews, ...xq.news);
   // Nouvelles cartes réparties régulièrement entre les révisions
   const rev = shuffle(reviews), mixed = [], total = rev.length + picked.length;
   const step = picked.length ? total / picked.length : Infinity;
@@ -364,12 +384,14 @@ function srsBuildQueue(lang) {
   let queue = [...learnNow, ...mixed];
   // Rien d'autre à faire : on peut avancer une carte en apprentissage (≤ 20 min, comme Anki)
   if(!queue.length && learnLater.length && learnLater[0].due <= now + srsMinMs(SRS_CFG.learnAheadMin)) queue = [learnLater.shift()];
+  // Conjugaison : la prochaine carte arrive dans les trois premières, pas au bout de la séance
+  if(cj) { const ci = queue.findIndex(e => e.conj); if(ci > 2) queue.splice(2, 0, queue.splice(ci, 1)[0]); }
   // Carte à garder en tête : après une annulation, ou carte affichée pendant un rafraîchissement
   const keep = srsState.forceKey || (!srsState.justGraded && srsState.currentCard && srsState.currentCard.key);
   if(keep) {
     const i = queue.findIndex(e => e.key === keep);
     if(i > 0) queue.unshift(queue.splice(i, 1)[0]);
-    else if(i < 0 && srsState.forceKey) { const e = entries.find(x => x.key === keep); if(e) queue.unshift(e); }
+    else if(i < 0 && srsState.forceKey) { const e = entries.find(x => x.key === keep) || (typeof conjEntryByKey === 'function' && conjEntryByKey(keep)) || (typeof xcEntryByKey === 'function' && xcEntryByKey(keep)); if(e) queue.unshift(e); }
   }
   srsState.forceKey = null; srsState.justGraded = false;
   srsState.learnLater = learnLater;
@@ -380,6 +402,8 @@ function srsBuildQueue(lang) {
     buried, newLeft: Math.max(0, news.length - picked.length - buried),
     mastered: entries.filter(e => e.reps >= 5 && e.interval >= 21).length,
     leeches: entries.filter(e => e.leech).length,
+    conjWaiting: cj ? cj.waiting : 0,
+    extraWaiting: xq ? xq.waiting : 0,
   };
   return queue;
 }
@@ -395,7 +419,8 @@ function srsRefresh() {
   document.getElementById('srs-new-count').textContent = st.newC;
   document.getElementById('srs-due-count').textContent = st.dueC;
   document.getElementById('srs-mastered-count').textContent = st.mastered;
-  const npd = document.getElementById('srs-npd-value'); if(npd) npd.textContent = srsNewPerDay();
+  const npd = document.getElementById('srs-npd-value'); if(npd) npd.textContent = srsNewPerDay(srsState.lang);
+  const npdL = document.getElementById('srs-npd-label'); if(npdL) npdL.textContent = 'Nouvelles / jour ' + ({ es: '🇪🇸', en: '🇬🇧', ln: '🇨🇩' }[srsState.lang] || '');
   const npdHint = document.getElementById('srs-npd-hint');
   if(npdHint) {
     const bits = [];
@@ -404,6 +429,9 @@ function srsRefresh() {
     npdHint.textContent = bits.join(' · ');
   }
   srsUpdateUndoBtn();
+  if(typeof conjUpdateRow === 'function') conjUpdateRow();
+  if(typeof xcUpdateRows === 'function') xcUpdateRows();
+  if(typeof lzUpdateBtn === 'function') lzUpdateBtn();
 
   const badge = document.getElementById('srs-filter-badge');
   if(srsState.sessionFilter) {
@@ -437,7 +465,7 @@ function srsRefresh() {
         ? `⏰ Prochaine révision ${srsFormatDueDate(upcoming[0])} · <strong style="color:var(--accent2)">${upcoming.length}</strong> carte${upcoming.length > 1 ? 's' : ''} planifiée${upcoming.length > 1 ? 's' : ''}`
         : '';
       const limitHint = (st.newLeft || st.buried) && !filter
-        ? `<br><br><span style="font-size:.8rem;opacity:.85">🆕 Limite du jour atteinte (${srsNewPerDay()} nouvelles cartes). ${st.newLeft + st.buried} nouvelle${st.newLeft + st.buried > 1 ? 's' : ''} t'attendent demain.</span>`
+        ? `<br><br><span style="font-size:.8rem;opacity:.85">🆕 Limite du jour atteinte (${srsNewPerDay(srsState.lang)} nouvelles cartes). ${st.newLeft + st.buried} nouvelle${st.newLeft + st.buried > 1 ? 's' : ''} t'attendent demain.</span>`
         : '';
       if(filter) {
         emptyTitle.textContent = '✓ Session à jour !';
@@ -493,15 +521,23 @@ function srsRefresh() {
 function srsGrade(grade) {
   if(!srsState.revealed || !srsState.currentCard) return;
   const key = srsState.currentCard.key;
-  const data = srsLoad();
+  const conj = typeof conjIsKey === 'function' && conjIsKey(key);
+  const xc = typeof xcIsKey === 'function' && xcIsKey(key);
+  if((conj || xc) && srsState.conjGood === false && grade >= 2) return;   // réponse fausse : ni « Bien » ni « Facile »
+  const data = conj ? conjLoad() : xc ? xcLoad() : srsLoad();
+  const existed = !!data[key];
+  if(conj && !existed) data[key] = conjNewRec();
+  if(xc && !existed) data[key] = xcNewRec(key);
   const card = data[key];
   if(!card) return;
-  const prev = JSON.parse(JSON.stringify(card));
+  const prev = existed ? JSON.parse(JSON.stringify(card)) : null;
   srsEnsureFsrs(card);
   const type = !card.reps ? 0 : card.st === 'learning' ? 1 : card.st === 'relearning' ? 3 : 2;
   const wasLeech = !!card.leech;
   srsUpdate(card, grade, key);
-  srsSave(data);
+  if(conj) { if(grade > 0) card.p = (card.p || 0) + 1; delete card.pri; conjSave(data); }
+  else if(xc) xcSave(data);
+  else srsSave(data);
   const log = srsRevlogLoad();
   log.push([key, Date.now(), grade, type, card.interval || 0, srsState.shownAt ? Math.min(60000, Date.now() - srsState.shownAt) : 0]);
   srsRevlogSave(log);
@@ -516,6 +552,7 @@ function srsGrade(grade) {
   if(top) { top.classList.remove('fx-flip', 'fx-pop', 'fx-rise'); top.classList.add('swipe-out', grade === 0 ? 'swipe-left' : 'swipe-right'); }
   document.getElementById('srs-grade-area').classList.add('fx-leave');
   srsState.sessionDone = (srsState.sessionDone || 0) + 1;
+  if(typeof badgeSoon === 'function') badgeSoon();
   srsState.fxRise = true;
   addXP(grade === 0 ? 2 : grade * 5);
   setTimeout(() => { document.getElementById('srs-grade-area').classList.remove('fx-leave'); srsRefresh(); }, 320);
@@ -525,9 +562,10 @@ function srsGrade(grade) {
 function srsUndo() {
   const u = srsState.undo.pop();
   if(!u) return;
-  const data = srsLoad();
-  data[u.key] = u.prev;
-  srsSave(data);
+  const conj = typeof conjIsKey === 'function' && conjIsKey(u.key), xc = typeof xcIsKey === 'function' && xcIsKey(u.key);
+  const data = conj ? conjLoad() : xc ? xcLoad() : srsLoad();
+  if(u.prev) data[u.key] = u.prev; else delete data[u.key];
+  if(conj) conjSave(data); else if(xc) xcSave(data); else srsSave(data);
   const log = srsRevlogLoad();
   if(log.length > u.logLen) { log.length = u.logLen; srsRevlogSave(log); }
   srsState.forceKey = u.key;
