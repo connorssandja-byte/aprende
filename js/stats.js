@@ -227,6 +227,12 @@ function buildDirectoryData(lang) {
       });
     });
   }
+  // 4. Cartes acquises (révisées 5 fois ou plus, intervalle ≥ 21 jours) : même règle que le compteur « Acquis »
+  const frOf = {};
+  [...sources.vocab, ...sources.journal, ...sources.courses].forEach(x => { const k = srsKey(lang, x.word); if(!frOf[k]) frOf[k] = x; });
+  sources.mastered = Object.entries(srsData)
+    .filter(([k, c]) => c && c.lang === lang && c.reps >= 5 && c.interval >= 21)
+    .map(([k, c]) => { const w = frOf[k]; return { word: w ? w.word : k.split(':').slice(1).join(':'), fr: w ? w.fr : '', srs: c, mastered: true }; });
   return sources;
 }
 
@@ -237,7 +243,7 @@ function srsStatusLabel(srs) {
   return '<span style="color:#fb923c;font-size:.7rem">en cours</span>';
 }
 
-function showDirectory() {
+function showDirectory(startTab) {
   const lang = srsState.lang || currentLang || 'es';
   _dirData = buildDirectoryData(lang);
   const modal = document.getElementById('srs-directory-modal');
@@ -245,13 +251,14 @@ function showDirectory() {
   // Tabs
   const tabs = document.getElementById('dir-tabs');
   const counts = { vocab: _dirData.vocab.length, journal: _dirData.journal.length, courses: _dirData.courses.length };
+  counts.mastered = _dirData.mastered.length;
   const total = counts.vocab + counts.journal + counts.courses;
-  const labels = { all: `Tous (${total})`, vocab: `📚 Vocabulaire (${counts.vocab})`, journal: `📅 Journal (${counts.journal})`, courses: `🎓 Cours (${counts.courses})` };
+  const labels = { all: `Tous (${total})`, mastered: `✨ Acquis (${counts.mastered})`, vocab: `📚 Vocabulaire (${counts.vocab})`, journal: `📅 Journal (${counts.journal})`, courses: `🎓 Cours (${counts.courses})` };
   tabs.innerHTML = Object.entries(labels).map(([k, v]) =>
     `<button class="dir-tab${k === 'all' ? ' active' : ''}" data-dir-tab="${k}" onclick="setDirTab('${k}')" style="padding:.35rem .7rem;border-radius:8px;border:1px solid var(--border);background:${k === 'all' ? 'var(--accent)' : 'var(--surface)'};color:var(--text);font-size:.72rem;cursor:pointer">${v}</button>`
   ).join('');
   document.getElementById('dir-search').value = '';
-  setDirTab('all');
+  setDirTab(startTab && labels[startTab] ? startTab : 'all');
 }
 
 function setDirTab(tab) {
@@ -268,25 +275,27 @@ function filterDirectory() {
   const q = (document.getElementById('dir-search').value || '').toLowerCase().trim();
   const tab = window._dirTab || 'all';
   let items = [];
+  if(tab === 'mastered') _dirData.mastered.forEach(w => items.push({ ...w, src: '✨' }));
   if(tab === 'all' || tab === 'vocab') _dirData.vocab.forEach(w => items.push({ ...w, src: '📚' }));
   if(tab === 'all' || tab === 'journal') _dirData.journal.forEach(w => items.push({ ...w, src: '📅' }));
   if(tab === 'all' || tab === 'courses') _dirData.courses.forEach(w => items.push({ ...w, src: '🎓' }));
   if(q) items = items.filter(w => w.word.toLowerCase().includes(q) || w.fr.toLowerCase().includes(q));
-  // Sort alphabetically
-  items.sort((a, b) => a.word.localeCompare(b.word, undefined, { sensitivity: 'base' }));
+  // Ordre alphabétique ; les acquises : celles qui reviennent le plus tard d'abord
+  if(tab === 'mastered') items.sort((a, b) => (b.srs.due || 0) - (a.srs.due || 0));
+  else items.sort((a, b) => a.word.localeCompare(b.word, undefined, { sensitivity: 'base' }));
   const box = document.getElementById('dir-content');
   if(!items.length) {
     box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:2rem;font-size:.85rem">Aucun mot trouvé</div>';
     return;
   }
-  let html = `<div style="font-size:.72rem;color:var(--muted);margin-bottom:.6rem">${items.length} mot${items.length > 1 ? 's' : ''}</div>`;
+  let html = `<div style="font-size:.72rem;color:var(--muted);margin-bottom:.6rem">${items.length} mot${items.length > 1 ? 's' : ''}${tab === 'mastered' ? ' acquis · revus 5 fois ou plus, prochaine révision dans 3 semaines ou plus' : ''}</div>`;
   const dirLang = srsState.lang || currentLang || 'es';
   window._dirItems = items;
   items.forEach((w, wi) => {
     const hasF = !!ficheFind(dirLang, w.word);
     html += `<div ${hasF ? `class="dir-row has-fiche" role="button" tabindex="0" onclick="openFiche('${dirLang}', window._dirItems[${wi}].word)"` : 'class="dir-row"'} style="display:flex;justify-content:space-between;align-items:center;padding:.55rem .7rem;border-bottom:1px solid rgba(255,255,255,.05);gap:.5rem">`;
     html += `<div style="flex:1;min-width:0"><div style="font-size:.85rem;color:var(--accent2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.word}</div><div style="font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.fr}</div></div>`;
-    html += `<div style="display:flex;align-items:center;gap:.5rem;flex-shrink:0"><span style="font-size:.75rem">${w.src}</span>${srsStatusLabel(w.srs)}${hasF ? '<span class="dir-chev" aria-hidden="true">›</span>' : ''}</div>`;
+    html += `<div style="display:flex;align-items:center;gap:.5rem;flex-shrink:0"><span style="font-size:.75rem">${w.src}</span>${w.mastered ? `<span class="dir-ivl">${w.srs.due <= Date.now() ? 'à revoir' : 'revient dans ' + srsFormatDelay(w.srs.due - Date.now())}</span>` : srsStatusLabel(w.srs)}${hasF ? '<span class="dir-chev" aria-hidden="true">›</span>' : ''}</div>`;
     html += `</div>`;
   });
   box.innerHTML = html;
@@ -337,6 +346,72 @@ function srsFamilyKey(word) {
 
 function srsIsIntraday(c) { return (c.st === 'learning' || c.st === 'relearning') && c.step != null; }
 
+// ── Lissage de la charge ──
+// On regarde les 7 prochains jours : si un jour dépasse la charge max (révisions de mots + cartes en plus),
+// on coupe les nouvelles cartes ; s'il en approche (80 %), on les divise par deux.
+const SRS_SMOOTH_DEFAULT = 100;
+function srsSmoothCap() { const v = parseInt(localStorage.getItem('srs_smooth_cap'), 10); return isNaN(v) ? SRS_SMOOTH_DEFAULT : v; }
+function srsSetSmoothCap(delta) { const v = Math.min(400, Math.max(0, srsSmoothCap() + delta)); localStorage.setItem('srs_smooth_cap', String(v)); srsRefresh(); }
+function srsForecast(lang, days) {
+  days = days || 7; const sod = srsStartOfToday(), D = 864e5, out = new Array(days).fill(0);
+  const put = due => { const i = Math.floor((due - sod) / D) - 1; if(i >= 0 && i < days) out[i]++; };
+  const data = srsLoad(); for(const k in data) { const c = data[k]; if(c && c.lang === lang && c.reps && c.due) put(c.due); }
+  try { if(typeof xcLoad === 'function') { const x = xcLoad(); for(const k in x) if(k.split(':')[1] === lang && x[k].reps && x[k].due) put(x[k].due); } } catch(e) {}
+  try { if(lang === 'es' && typeof conjLoad === 'function') { const c = conjLoad(); for(const k in c) if(c[k] && c[k].reps && c[k].due) put(c[k].due); } } catch(e) {}
+  return out;
+}
+function srsSmooth(lang) {
+  const cap = srsSmoothCap(); if(!cap) return { factor: 1 };
+  const f = srsForecast(lang), peak = Math.max(...f), day = f.indexOf(peak);
+  const factor = peak >= cap ? 0 : peak >= cap * 0.8 ? 0.5 : 1;
+  return { factor, peak, day, cap };
+}
+
+// ── Tes mots d'abord ──
+// Les mots des unités « Perso » (tirés de tes listes de génère) passent avant le paquet général :
+// jusqu'aux deux tiers des nouvelles cartes du jour, les unités les plus récentes d'abord.
+const SRS_PERSO_SHARE = 2 / 3;
+let _srsPersoCache = {};
+function srsPersoOrder(lang) {
+  if(_srsPersoCache[lang]) return _srsPersoCache[lang];
+  const order = new Map();
+  try {
+    const C = COURSES[lang]; if(!C) return order;
+    const si = (C.sections || []).findIndex(x => x && x[0] === 'Perso'); if(si < 0) return order;
+    const units = (C.units || []).filter(u => u.s === si).reverse();
+    let i = 0; units.forEach(u => (u.w || []).forEach(w => { if(w && w[0]) { const k = srsKey(lang, w[0]); if(!order.has(k)) order.set(k, i++); } }));
+  } catch(e) {}
+  return (_srsPersoCache[lang] = order);
+}
+function srsIsPerso(lang, key) { return srsPersoOrder(lang).has(key); }
+
+// ── Mode rattrapage ──
+// Quand trop de révisions sont en retard (dues avant aujourd'hui), on plafonne les révisions du jour,
+// les plus oubliées d'abord, et on met les nouvelles cartes de cette langue en pause jusqu'au retour à la normale.
+const SRS_CATCHUP = { on: 60, off: 20, perDay: 40 };
+function srsCatchupState(lang) { try { return localStorage.getItem('srs_catchup_' + lang) || ''; } catch(e) { return ''; } }
+function srsCatchupActive(lang, overdue) {
+  let st = srsCatchupState(lang);
+  if(st === 'off') return false;                       // désactivé à la main
+  if(st !== '1' && overdue > SRS_CATCHUP.on) st = '1';
+  else if(st === '1' && overdue <= SRS_CATCHUP.off) st = '0';
+  try { localStorage.setItem('srs_catchup_' + lang, st || '0'); } catch(e) {}
+  return st === '1';
+}
+function srsCatchupSet(lang, on) {
+  try { localStorage.setItem('srs_catchup_' + lang, on ? '1' : 'off'); } catch(e) {}
+  srsState._catchupExtra = 0; srsRefresh();
+}
+function srsReviewedToday(lang) {
+  const start = srsStartOfToday();
+  return srsRevlogLoad().filter(r => r[1] >= start && r[3] >= 2 && r[0].startsWith(lang + ':')).length;
+}
+// Probabilité de se souvenir de la carte maintenant (FSRS) : plus elle est basse, plus la carte passe tôt
+function srsRecallNow(e, now) {
+  if(e.s && e.lr && typeof fsrsR === 'function') return fsrsR(Math.max(0, (now - e.lr) / 864e5), e.s);
+  const ivl = Math.max(1, e.interval || 1); return 1 / (1 + Math.max(0, now - e.due) / 864e5 / ivl);
+}
+
 // ── Construction de la file de la session ──
 function srsBuildQueue(lang) {
   const data = srsLoad(), now = Date.now(), filter = srsState.sessionFilter;
@@ -349,6 +424,15 @@ function srsBuildQueue(lang) {
     else if(srsIsIntraday(e)) (e.due <= now ? learnNow : learnLater).push(e);
     else if(srsIsDue(e)) reviews.push(e);
   });
+  // Rattrapage : révisions dues avant aujourd'hui ; au-delà du seuil, plafond du jour et nouvelles en pause
+  const sod = srsStartOfToday(), overdue = reviews.filter(e => e.due < sod).length;
+  const catchup = !filter && srsCatchupActive(lang, overdue);
+  let deferred = 0, cap = Infinity;
+  if(catchup) {
+    cap = Math.max(0, SRS_CATCHUP.perDay - srsReviewedToday(lang)) + (srsState._catchupExtra || 0);
+    reviews.sort((x, y) => srsRecallNow(x, now) - srsRecallNow(y, now));
+    if(reviews.length > cap) { deferred = reviews.length - cap; reviews.length = cap; }
+  }
   // Conjugaison espagnole : ses cartes se mêlent aux mots (hors session filtrée)
   const cj = (lang === 'es' && !filter && typeof conjQueue === 'function') ? conjQueue(now) : null;
   if(cj) { learnNow.push(...cj.learnNow); learnLater.push(...cj.learnLater); }
@@ -359,20 +443,31 @@ function srsBuildQueue(lang) {
   const start = srsStartOfToday();
   const fams = new Set(srsRevlogLoad().filter(r => r[1] >= start && r[0].startsWith(lang + ':')).map(r => srsFamilyKey(r[0].split(':').slice(1).join(':'))));
   [...learnNow, ...learnLater, ...reviews].forEach(e => fams.add(srsFamilyKey(e.word)));
-  const baseLimit = filter ? Infinity : Math.max(0, srsNewPerDay(lang) - srsIntroducedToday(lang));
+  const smooth = filter || catchup ? { factor: 1 } : srsSmooth(lang);
+  const rawLimit = filter ? Infinity : catchup ? 0 : Math.max(0, srsNewPerDay(lang) - srsIntroducedToday(lang));
+  const baseLimit = smooth.factor === 1 || rawLimit === Infinity ? rawLimit : Math.ceil(rawLimit * smooth.factor);
   const limit = baseLimit + (srsState._extraNew || 0);
-  const picked = []; let buried = 0;
-  for(const e of shuffle(news)) {
-    if(picked.length >= limit) break;
+  const picked = []; let buried = 0, persoPicked = 0;
+  // tes mots Perso d'abord (au plus les deux tiers des nouvelles du jour), puis le paquet général
+  const po = srsPersoOrder(lang), perso = [], others = [];
+  news.forEach(e => (!filter && po.has(e.key) ? perso : others).push(e));
+  perso.sort((x, y) => po.get(x.key) - po.get(y.key));
+  const persoCap = limit === Infinity ? Infinity : Math.ceil(limit * SRS_PERSO_SHARE);
+  const take = (list, max) => { for(const e of list) {
+    if(picked.length >= limit || max <= 0) break;
     const f = srsFamilyKey(e.word);
     if(fams.has(f)) { buried++; continue; }
-    fams.add(f); picked.push(e);
-  }
+    fams.add(f); picked.push(e); max--; if(list === perso) persoPicked++;
+  } };
+  take(perso, persoCap);
+  take(shuffle(others), Infinity);
+  if(picked.length < limit) take(perso.filter(e => !picked.includes(e)), Infinity);   // paquet général épuisé : on complète avec tes mots
+  for(let i = picked.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [picked[i], picked[j]] = [picked[j], picked[i]]; }
   // les nouvelles cartes de conjugaison passent en tête, pour arriver dès le début de la séance
-  if(cj) { reviews.push(...cj.reviews); picked.unshift(...cj.news); }
-  if(xq) reviews.push(...xq.reviews, ...xq.news);
+  if(cj) { reviews.push(...cj.reviews); if(!catchup) picked.unshift(...cj.news); }
+  if(xq) reviews.push(...xq.reviews, ...(catchup ? [] : xq.news));
   // Nouvelles cartes réparties régulièrement entre les révisions
-  const rev = shuffle(reviews), mixed = [], total = rev.length + picked.length;
+  const rev = catchup ? reviews : shuffle(reviews), mixed = [], total = rev.length + picked.length;
   const step = picked.length ? total / picked.length : Infinity;
   let ni = 0, ri = 0;
   for(let i = 0; i < total; i++) {
@@ -404,6 +499,8 @@ function srsBuildQueue(lang) {
     leeches: entries.filter(e => e.leech).length,
     conjWaiting: cj ? cj.waiting : 0,
     extraWaiting: xq ? xq.waiting : 0,
+    overdue, catchup, deferred, persoPicked, persoLeft: perso.length - persoPicked,
+    smooth: smooth.factor < 1 ? { ...smooth, from: rawLimit, to: baseLimit } : null,
   };
   return queue;
 }
@@ -420,18 +517,25 @@ function srsRefresh() {
   document.getElementById('srs-due-count').textContent = st.dueC;
   document.getElementById('srs-mastered-count').textContent = st.mastered;
   const npd = document.getElementById('srs-npd-value'); if(npd) npd.textContent = srsNewPerDay(srsState.lang);
+  const capEl = document.getElementById('srs-cap-value'); if(capEl) capEl.textContent = srsSmoothCap() || 'off';
   const npdL = document.getElementById('srs-npd-label'); if(npdL) npdL.textContent = 'Nouvelles / jour ' + ({ es: '🇪🇸', en: '🇬🇧', ln: '🇨🇩' }[srsState.lang] || '');
   const npdHint = document.getElementById('srs-npd-hint');
   if(npdHint) {
     const bits = [];
+    if(st.catchup) bits.push('nouvelles en pause pendant le rattrapage');
+    if(st.smooth) { const dn = new Date(srsStartOfToday() + (st.smooth.day + 1) * 864e5).toLocaleDateString('fr-FR', { weekday: 'long' }); bits.push(`📉 lissage : ${st.smooth.peak} cartes prévues ${dn} (max ${st.smooth.cap}), nouvelles ${st.smooth.from} → ${st.smooth.to}`); }
+    if(st.persoPicked) bits.push(`dont ${st.persoPicked} de tes mots Perso`);
     if(st.buried) bits.push(`${st.buried} reportée${st.buried > 1 ? 's' : ''} à demain (même famille)`);
     if(st.newLeft && !srsState.sessionFilter) bits.push(`${st.newLeft} en attente`);
     npdHint.textContent = bits.join(' · ');
   }
+  srsCatchupBanner(st);
   srsUpdateUndoBtn();
   if(typeof conjUpdateRow === 'function') conjUpdateRow();
   if(typeof xcUpdateRows === 'function') xcUpdateRows();
   if(typeof lzUpdateBtn === 'function') lzUpdateBtn();
+  if(typeof cfUpdateBtn === 'function') cfUpdateBtn();
+  if(typeof mixCheck === 'function') mixCheck();
 
   const badge = document.getElementById('srs-filter-badge');
   if(srsState.sessionFilter) {
@@ -456,6 +560,12 @@ function srsRefresh() {
       addBtn.onclick = () => { srsState.forceKey = srsState.learnLater[0].key; srsRefresh(); };
       const wait = Math.max(500, next - srsMinMs(SRS_CFG.learnAheadMin) - Date.now());
       srsState.wakeTimer = setTimeout(() => { if(document.getElementById('screen-srs').classList.contains('active')) srsRefresh(); }, Math.min(wait, 2147483000));
+    } else if(st.catchup && st.deferred > 0) {
+      emptyTitle.textContent = '🛟 Rattrapage du jour terminé';
+      emptyDesc.innerHTML = `Bravo : les cartes les plus oubliées sont revues.<br>Il reste <strong style="color:var(--accent2)">${st.deferred}</strong> carte${st.deferred > 1 ? 's' : ''} en retard : elles reviennent demain, les plus oubliées d'abord.<br><br><span style="font-size:.8rem;opacity:.85">Tu as encore du temps ? Continue par petits paquets.</span>`;
+      addBtn.textContent = '➕ Continuer : 20 cartes de plus';
+      addBtn.onclick = () => { srsState._catchupExtra = (srsState._catchupExtra || 0) + 20; srsRefresh(); };
+      const b20 = document.getElementById('srs-empty-add20'); if(b20) b20.style.display = 'none';
     } else {
       const data = srsLoad(), now = Date.now(), filter = srsState.sessionFilter;
       const upcoming = Object.entries(data)
@@ -552,6 +662,7 @@ function srsGrade(grade) {
   if(top) { top.classList.remove('fx-flip', 'fx-pop', 'fx-rise'); top.classList.add('swipe-out', grade === 0 ? 'swipe-left' : 'swipe-right'); }
   document.getElementById('srs-grade-area').classList.add('fx-leave');
   srsState.sessionDone = (srsState.sessionDone || 0) + 1;
+  if(typeof mixOnGrade === 'function') mixOnGrade(srsState.lang);
   if(typeof badgeSoon === 'function') badgeSoon();
   srsState.fxRise = true;
   addXP(grade === 0 ? 2 : grade * 5);
@@ -603,4 +714,23 @@ function srsMigrateAllToFsrs() {
     localStorage.setItem(name, JSON.stringify(data));
     console.log(`[Aprende] ${name} : ${todo.length} cartes migrées vers FSRS (copie : ${name}_backup_sm2)`);
   });
+}
+
+// Bandeau du mode rattrapage (écran Révision)
+function srsCatchupBanner(st) {
+  const el = document.getElementById('srs-catchup'); if(!el) return;
+  const lang = srsState.lang;
+  if(srsState.sessionFilter || !st) { el.hidden = true; return; }
+  if(st.catchup) {
+    const left = st.overdue, days = Math.max(1, Math.ceil(left / SRS_CATCHUP.perDay));
+    el.className = 'fx-catchup on';
+    el.innerHTML = `<div class="fx-catchup-t">🛟 Mode rattrapage</div>
+      <div class="fx-catchup-d"><strong>${left}</strong> carte${left > 1 ? 's' : ''} en retard · <strong>${SRS_CATCHUP.perDay}</strong> par jour, les plus oubliées d'abord · nouvelles cartes en pause · environ <strong>${days}</strong> jour${days > 1 ? 's' : ''}</div>
+      <button class="fx-catchup-b" onclick="srsCatchupSet('${lang}', false)">Désactiver</button>`;
+    el.hidden = false;
+  } else if(srsCatchupState(lang) === 'off' && st.overdue > SRS_CATCHUP.on) {
+    el.className = 'fx-catchup';
+    el.innerHTML = `<div class="fx-catchup-d">🛟 <strong>${st.overdue}</strong> cartes en retard.</div><button class="fx-catchup-b" onclick="srsCatchupSet('${lang}', true)">Activer le rattrapage</button>`;
+    el.hidden = false;
+  } else el.hidden = true;
 }

@@ -29,6 +29,7 @@
 - `js/pending.js` (« + mot ») : seules les langues actives, et « Français → anglais ».
 - `js/features.js` : succès de l'espagnol masqués.
 - `js/stories.js` : histoire « Undercover Night » de l'auteur retirée (liée à ses rapports).
+- `js/mix-session.js`, `js/review-reminder.js` : langues actives seulement ; avec une seule langue, la carte d'accueil devient « Séance · 15 min ».
 - `tools/genere/nathan/` : listes de génère de l'auteur, rangées à part.
 
 ## Récupérer les mises à jour de l'auteur
@@ -36,4 +37,6 @@
 `git fetch` du dépôt d'origine, fusion, puis rejouer les réglages ci-dessus sur les fichiers qu'il a modifiés
 et lancer `node tests/run.js` avant de pousser. Récupérations : 15/11/2026 (design pop, mode sombre, statistiques, `app.js` découpé en `js/`, tests) ;
 21/11/2026 (« + mot », cartes de production et d'écoute, atelier des cartes difficiles, import des rapports d'oral,
-mes textes oraux, succès par langue, QCM sans faux pièges, outil `tools/genere.js`).
+mes textes oraux, succès par langue, QCM sans faux pièges, outil `tools/genere.js`) ;
+02/12/2026 (séance chronométrée, rappel des révisions à l'ouverture, mode rattrapage, onglet « Acquis »,
+atelier « mots confondus », cartes en plus niveau 2, lissage de la charge, histoire « Boss Rush Night »).

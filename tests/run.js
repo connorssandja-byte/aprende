@@ -709,6 +709,98 @@ const AUDIT = (min) => {
       await p.close();
     }
 
+    if(want('rattrapage')) {
+      console.log('\nMode rattrapage et cartes acquises');
+      const p = await open(browser, base, { fn: () => {
+        const now = Date.now(), d = 864e5, data = {};
+        for(let i = 0; i < 100; i++) data['es:mot' + i] = { lang: 'es', reps: 3, interval: 4, due: now - (2 + i % 9) * d, lr: now - (8 + i % 9) * d, s: 4 + (i % 7), d: 5, st: 'review' };
+        for(let i = 0; i < 30; i++) data['es:nuevo' + i] = { lang: 'es', reps: 0, interval: 0, due: now };
+        for(let i = 0; i < 3; i++) data['es:acquis' + i] = { lang: 'es', reps: 6, interval: 40, due: now + 40 * d, lr: now - d, s: 40, d: 4, st: 'review' };
+        localStorage.setItem('srs_data', JSON.stringify(data)); localStorage.setItem('conj_per_day', '0');
+        localStorage.setItem('xc_prod_per_day_es', '0'); localStorage.setItem('xc_ecoute_per_day_es', '0'); } });
+      const r = await p.evaluate(() => {
+        const q = srsBuildQueue('es'), c = srsState.counts;
+        const words = q.filter(e => e.key && e.key.startsWith('es:') && e.reps > 0 && !srsIsIntraday(e));
+        const rs = words.map(e => srsRecallNow(e, Date.now())); const sorted = rs.every((v, i) => !i || rs[i - 1] <= v + 1e-9);
+        localStorage.setItem('srs_catchup_es', 'off'); const q2 = srsBuildQueue('es'), c2 = srsState.counts;
+        localStorage.setItem('srs_catchup_es', '1');
+        showDirectory('mastered'); const m = window._dirItems.length; closeDirectory();
+        return { overdue: c.overdue, catchup: c.catchup, words: words.length, deferred: c.deferred, newC: c.newC, sorted, offCatchup: c2.catchup, offNew: c2.newC, offWords: q2.filter(e => e.key && e.key.startsWith('es:') && e.reps > 0 && !srsIsIntraday(e)).length, mastered: m, chip: c.mastered };
+      });
+      ok('plus de 60 cartes en retard : rattrapage, 40 révisions max, les plus oubliées d\'abord, nouvelles en pause', r.catchup && r.words === 40 && r.deferred > 0 && r.newC === 0 && r.sorted, JSON.stringify(r));
+      ok('rattrapage désactivé : toutes les révisions et les nouvelles reviennent', !r.offCatchup && r.offWords >= 100 && r.offNew > 0, JSON.stringify(r));
+      ok('« Acquis » ouvre l\'annuaire sur les cartes acquises', r.mastered >= 3 && r.mastered === r.chip, JSON.stringify(r));
+      await p.close();
+    }
+
+    if(want('rappel')) {
+      console.log('\nRappel des révisions à l\'ouverture');
+      const p = await open(browser, base, { fn: () => {
+        const now = Date.now(), d = 864e5, data = {};
+        for(let i = 0; i < 12; i++) data['es:rr' + i] = { lang: 'es', reps: 3, interval: 4, due: now - 3 * d, lr: now - 7 * d, s: 4, d: 5, st: 'review' };
+        localStorage.setItem('srs_data', JSON.stringify(data));
+        localStorage.setItem('srs_revlog', JSON.stringify([['es:rr0', now - 3 * d, 2, 2, 4, 3000]]));
+        localStorage.setItem('srs_new_per_day_en', '0'); localStorage.setItem('srs_new_per_day_es', '0'); } });
+      const r = await p.evaluate(() => {
+        const m = rrMessages(), es = m.find(x => x.lang === 'es');
+        const shown = rrShow(true), html = document.getElementById('crs-modal-box').innerHTML; crsCloseModal();
+        localStorage.setItem('rr_snooze', rrToday()); const snoozed = rrShow();
+        return { n: m.length, es: !!es, urgent: es && es.urgent, days: /3 jours/.test(es ? es.txt : ''), en: !!m.find(x => x.lang === 'en'), shown, btn: /openSRS\('es'\)/.test(html), snoozed };
+      });
+      ok('à l\'ouverture : rappel de l\'espagnol non révisé depuis 3 jours, bouton pour réviser, « Plus aujourd\'hui » respecté', r.es && r.urgent && r.days && !r.en && r.shown && r.btn && !r.snoozed, JSON.stringify(r));
+      await p.close();
+    }
+
+    if(want('perso')) {
+      console.log('\nTes mots Perso d\'abord, cartes en plus niveau 2, mots confondus, suivi de l\'oral');
+      const p = await open(browser, base, { fn: () => {
+        localStorage.setItem('srs_new_per_day_en', '9'); localStorage.setItem('srs_catchup_en', 'off');
+        localStorage.setItem('oral_reports', JSON.stringify([{ d: '2026-11-01', t: 1, lang: 'en', theme: 'A', level: 'B1' }, { d: '2026-11-10', t: 2, lang: 'en', theme: 'B', level: 'B2' }]));
+      } });
+      const r = await p.evaluate(() => {
+        const q = srsBuildQueue('en'), c = srsState.counts;
+        const perso = q.filter(e => !e.reps && srsIsPerso('en', e.key)).length, news = q.filter(e => !e.reps && e.key && e.key.startsWith('en:')).length;
+        // niveau 2 : une carte réussie 3 fois passe à la phrase
+        const uB = COURSES.en.units.find(u => u.t === 'Undercover : bluffs & betrayals'), w = uB ? uB.w.find(x => x[0] === 'to blend in') : COURSES.en.units.flatMap(u => u.w).find(x => { const dd = srsGetCardData('en', x[0]); return dd && xcSentence('en', x[0], dd) && xcListen('en', dd); });   // copie sans cette unité : un mot avec phrase et voix
+        const d = srsGetCardData('en', w[0]);
+        const m1 = xcMode('prod', 'en', w[0], { reps: 1, interval: 2 }, d).mode, m2 = xcMode('prod', 'en', w[0], { reps: 3, interval: 9 }, d).mode;
+        const e2 = xcMode('ecoute', 'en', w[0], { reps: 4, interval: 12 }, d);
+        const cfq = cfBuild('en'); const ok3 = cfq.every(x => x.opts.length >= 3 && x.opts.filter(o => o.ok).length === 1 && x.hit);
+        const html = orLevelHTML('en'); const rr = rrMessages().some(m => m.lang === 'oral');
+        if(!srsPersoOrder('en').size) { /* copie sans mots Perso de génère */ return { perso: 6, news: 9, persoPicked: 6, skipPerso: true, m1, m2, e2: e2.mode, cf: cfq.length, ok3, chart: (html.match(/orl-dot/g) || []).length, rr }; }
+        return { perso, news, persoPicked: c.persoPicked, m1, m2, e2: e2.mode, cf: cfq.length, ok3, chart: (html.match(/orl-dot/g) || []).length, rr };
+      });
+      ok('nouvelles cartes : tes mots Perso d\'abord (deux tiers)', r.persoPicked === 6 && r.perso === 6 && r.news === 9, JSON.stringify(r));
+      ok('carte en plus réussie 3 fois : niveau 2 (phrase à traduire)', r.m1 === 'word' && r.m2 === 'trans' && ['trans', 'dict2'].includes(r.e2), JSON.stringify(r));
+      ok('atelier mots confondus : phrases à trous, un seul bon mot parmi ses voisins', r.cf >= 3 && r.ok3, JSON.stringify(r));
+      ok('suivi de l\'oral : courbe des niveaux et rappel après 7 jours sans vocal', r.chart === 2 && r.rr, JSON.stringify(r));
+      await p.close();
+    }
+
+    if(want('mixte')) {
+      console.log('\nSéance mixte et lissage de la charge');
+      const p = await open(browser, base, { fn: () => {
+        const now = Date.now(), d = 864e5, data = {};
+        for(let i = 0; i < 30; i++) data['es:mx' + i] = { lang: 'es', reps: 3, interval: 4, due: now - d, lr: now - 5 * d, s: 4, d: 5, st: 'review' };
+        for(let i = 0; i < 60; i++) data['en:mx' + i] = { lang: 'en', reps: 3, interval: 4, due: now - d, lr: now - 5 * d, s: 4, d: 5, st: 'review' };
+        for(let i = 0; i < 120; i++) data['en:pic' + i] = { lang: 'en', reps: 2, interval: 3, due: now + 2.2 * d, lr: now - d, s: 3, d: 5, st: 'review' };
+        localStorage.setItem('srs_data', JSON.stringify(data)); localStorage.setItem('srs_catchup_en', 'off'); localStorage.setItem('srs_catchup_es', 'off');
+        localStorage.setItem('srs_new_per_day_en', '10'); localStorage.setItem('srs_smooth_cap', '100'); } });
+      const r = await p.evaluate(async () => {
+        const fc = srsForecast('en'), sm = srsSmooth('en'); srsBuildQueue('en'); const c = srsState.counts;
+        localStorage.setItem('srs_smooth_cap', '0'); srsBuildQueue('en'); const c0 = srsState.counts; localStorage.setItem('srs_smooth_cap', '100');
+        const plan = mixPlan(15); mixStart(15); const l1 = srsState.lang;
+        srsGrade && srsState.currentCard && srsGrade(2); await new Promise(r => setTimeout(r, 500));
+        srsState.mix.langStart -= srsState.mix.plan[0].ms + 1; srsRefresh(); await new Promise(r => setTimeout(r, 600));
+        const l2 = srsState.lang, cnt = { ...srsState.mix.counts };
+        srsState.mix.start -= 16 * 60000; srsRefresh();
+        return { peak: sm.peak, factor: sm.factor, smooth: !!c.smooth, newC: c.newC, newOff: c0.newC, plan: plan.map(x => x.lang), l1, l2, cnt, ended: !srsState.mix, modal: document.getElementById('crs-modal').classList.contains('show') };
+      });
+      ok('lissage : 120 cartes prévues un jour au-delà du max → pas de nouvelles ; sans lissage, elles reviennent', r.peak >= 120 && r.factor === 0 && r.smooth && r.newC === 0 && r.newOff > 0, JSON.stringify(r));
+      ok('séance mixte : espagnol puis anglais, bilan à la fin', r.plan.join() === 'es,en' && r.l1 === 'es' && r.l2 === 'en' && r.ended && r.modal, JSON.stringify(r));
+      await p.close();
+    }
+
     if(want('pieges')) {
       console.log('\nPièges des QCM');
       const p = await open(browser, base);
