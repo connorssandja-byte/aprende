@@ -5,6 +5,7 @@ B2 professionnel (affacturage, onboarding client), oral américain. Détail des 
 [docs/MON_PROFIL.md](docs/MON_PROFIL.md). La suite de ce fichier décrit l'appli d'origine.
 
 🌐 **[Lancer l'app](https://connorssandja-byte.github.io/aprende/)**
+📚 **[Liseuse](https://connorssandja-byte.github.io/aprende/liseuse/)** : livres PDF / EPUB synchronisés par Google Drive, carnet de mots exporté vers le génère (voir [liseuse/LISEZMOI.md](liseuse/LISEZMOI.md)).
 
 ---
 
