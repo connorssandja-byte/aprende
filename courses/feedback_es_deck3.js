@@ -570,3 +570,327 @@ Object.assign(CRS_FB.es, {
   "tip": "Atar cabos = nouer les bouts de corde : on relie les indices. Atar cabos sueltos = régler les derniers détails."
  }
 });
+
+// ── Génère du 04/12/2026 ──
+Object.assign(CRS_FB.es, {
+ "se están pasando": {
+  "reg": "gen",
+  "alt": [
+   [
+    "se pasan tres pueblos",
+    "Espagne, familier"
+   ],
+   [
+    "se pasaron de la raya",
+    "ils ont dépassé les bornes"
+   ],
+   [
+    "ya se pasaron de lanza",
+    "Mexique"
+   ]
+  ],
+  "err": [
+   [
+    "*están abusando",
+    "Abusar existe mais sonne plus grave. Exagérer = pasarse."
+   ]
+  ],
+  "tip": "Pasarse = dépasser la limite. ¡Te has pasado! = t'as abusé !"
+ },
+ "es que tengo que": {
+  "reg": "gen",
+  "alt": [
+   [
+    "la verdad es que tengo que",
+    "à vrai dire, je dois"
+   ],
+   [
+    "no me queda otra que",
+    "je n'ai pas le choix"
+   ],
+   [
+    "estoy obligado a",
+    "formel"
+   ]
+  ],
+  "err": [
+   [
+    "*en hecho tengo que",
+    "« En fait » pour se justifier = es que."
+   ]
+  ],
+  "tip": "Es que… = la petite excuse de l'oral espagnol : es que no tengo tiempo."
+ },
+ "o… o…": {
+  "reg": "gen",
+  "alt": [
+   [
+    "o bien… o bien…",
+    "plus insistant"
+   ],
+   [
+    "una de dos: o… o…",
+    "c'est l'un ou l'autre"
+   ],
+   [
+    "ni… ni…",
+    "ni… ni…"
+   ]
+  ],
+  "err": [
+   [
+    "*sea… sea…",
+    "Calque de soit… soit… À l'oral : o… o…"
+   ]
+  ],
+  "tip": "Devant un mot commençant par o-, o devient u : siete u ocho."
+ },
+ "no me queda otra": {
+  "reg": "gen",
+  "alt": [
+   [
+    "no tengo más remedio",
+    "je n'ai pas d'autre solution"
+   ],
+   [
+    "no hay otra",
+    "il n'y a pas le choix"
+   ]
+  ],
+  "err": [
+   [
+    "*no me queda otro",
+    "Otra (opción) : no me queda otra."
+   ]
+  ],
+  "tip": "No me queda otra (opción) = il ne me reste pas d'autre option."
+ }
+});
+
+// ── Génère du 11/12/2026 ──
+Object.assign(CRS_FB.es, {
+ "los entrenos": {
+  "reg": "es",
+  "alt": [
+   [
+    "los entrenamientos",
+    "général"
+   ],
+   [
+    "las sesiones en el gimnasio",
+    "général"
+   ],
+   [
+    "ir al gym",
+    "aller à la salle"
+   ]
+  ],
+  "err": [
+   [
+    "*las sesiones a la sala",
+    "La salle de sport = el gimnasio (el gym)."
+   ]
+  ],
+  "tip": "Entreno = familier (Espagne). Entrenamiento = neutre partout."
+ },
+ "ahora entreno por las mañanas": {
+  "reg": "gen",
+  "alt": [
+   [
+    "en la mañana",
+    "Amérique latine"
+   ],
+   [
+    "a primera hora",
+    "dès le matin"
+   ],
+   [
+    "entrenar",
+    "s'entraîner"
+   ]
+  ],
+  "err": [
+   [
+    "*mis sesiones son la mañana",
+    "Le matin = por la mañana / en la mañana."
+   ]
+  ],
+  "tip": "Por la mañana (Espagne), en la mañana (Amérique latine)."
+ },
+ "la barriga": {
+  "reg": "gen",
+  "alt": [
+   [
+    "el vientre",
+    "soutenu, médical"
+   ],
+   [
+    "la tripa",
+    "Espagne, familier"
+   ],
+   [
+    "la panza",
+    "Amérique latine"
+   ],
+   [
+    "el estómago",
+    "l'estomac"
+   ]
+  ],
+  "err": [
+   [
+    "*el ventre",
+    "Ventre = el vientre (avec i)."
+   ]
+  ],
+  "tip": "Bajar barriga = perdre du ventre. Me duele la tripa = j'ai mal au ventre (Espagne)."
+ },
+ "hacer pesas": {
+  "reg": "gen",
+  "alt": [
+   [
+    "levantar pesas",
+    "soulever des poids"
+   ],
+   [
+    "el día de pierna",
+    "la séance jambes"
+   ],
+   [
+    "hacer cardio",
+    "faire du cardio"
+   ]
+  ],
+  "err": [
+   [
+    "*hacer musculación",
+    "Existe, mais à l'oral : hacer pesas."
+   ]
+  ],
+  "tip": "Las pesas = les poids, les haltères."
+ }
+});
+
+// ── Génère du 18/12/2026 ──
+Object.assign(CRS_FB.es, {
+ "vete a lavarte": {
+  "reg": "gen",
+  "alt": [
+   [
+    "ve a lavarte",
+    "aussi correct (ir)"
+   ],
+   [
+    "lávate",
+    "lave-toi"
+   ],
+   [
+    "date una ducha",
+    "prends une douche"
+   ]
+  ],
+  "err": [
+   [
+    "*vas a lavarte",
+    "Vas a = tu vas (futur proche). Ordre : vete / ve."
+   ]
+  ],
+  "tip": "Vete = impératif de irse (va-t'en, vas-y). Le pronom s'accroche au verbe : lavarte."
+ },
+ "lavar los trastes": {
+  "reg": "latam",
+  "alt": [
+   [
+    "fregar los platos",
+    "Espagne"
+   ],
+   [
+    "lavar los platos",
+    "général"
+   ],
+   [
+    "fregar",
+    "faire la vaisselle (Espagne)"
+   ]
+  ],
+  "err": [
+   [
+    "*hacer la vajilla",
+    "Calque. La vajilla = le service de vaisselle. Faire la vaisselle = fregar / lavar los platos."
+   ]
+  ],
+  "tip": "Los trastes = la vaisselle sale (Mexique, Amérique centrale). En Espagne : fregar los platos."
+ },
+ "despegar": {
+  "reg": "gen",
+  "alt": [
+   [
+    "el despegue",
+    "le décollage"
+   ],
+   [
+    "aterrizar",
+    "atterrir"
+   ],
+   [
+    "arrancar",
+    "démarrer"
+   ]
+  ],
+  "err": [
+   [
+    "*decolar",
+    "Décoller = despegar (pegar = coller)."
+   ]
+  ],
+  "tip": "Pegar = coller, despegar = décoller : l'avion se décolle du sol."
+ },
+ "desconocido": {
+  "reg": "gen",
+  "alt": [
+   [
+    "un extraño",
+    "un étranger, un inconnu"
+   ],
+   [
+    "anónimo",
+    "anonyme"
+   ],
+   [
+    "conocido",
+    "connu ; une connaissance"
+   ]
+  ],
+  "err": [
+   [
+    "*inconocido",
+    "Le préfixe est des- : desconocido."
+   ]
+  ],
+  "tip": "Conocer = connaître, desconocido = inconnu. Nombre desconocido = numéro inconnu."
+ },
+ "torcer": {
+  "reg": "es",
+  "alt": [
+   [
+    "girar",
+    "tourner, général"
+   ],
+   [
+    "doblar",
+    "tourner (Amérique latine)"
+   ],
+   [
+    "torcerse el tobillo",
+    "se tordre la cheville"
+   ]
+  ],
+  "err": [
+   [
+    "*torzo",
+    "O → UE : tuerzo, tuerces, tuerce."
+   ]
+  ],
+  "tip": "Torcer a la derecha = tourner à droite (Espagne). Torcer : o → ue (tuerzo), c → z devant o/a."
+ }
+});

@@ -79,7 +79,7 @@ Autres éléments de l'écran :
 - **suivi de l'oral** : dans « Mes textes oraux » et le tableau C1, la courbe du niveau de chaque rapport (objectif C1) et la régularité (dernier vocal, vocaux sur 30 jours) ; à l'ouverture, un rappel si aucun vocal depuis 7 jours, avec un bouton vers les consignes Gemini ;
 - **lissage de la charge** (réglage « 📉 Charge max / jour », 100 par défaut, 0 = désactivé) : l'appli regarde les 7 prochains jours ; si un jour dépasse la charge max (révisions de mots + cartes en plus + conjugaison), les nouvelles cartes du jour sont coupées ; s'il en approche (80 %), elles sont divisées par deux. La ligne d'aide l'indique (« 📉 lissage : 112 cartes prévues jeudi ») ;
 - **⏱️ séance mixte** (carte de l'accueil, et bouton du rappel d'ouverture) : 15 minutes, l'espagnol d'abord puis l'anglais, le temps partagé selon ce qu'il reste dans chaque langue (au moins un quart chacune). Une langue finie plus tôt laisse son temps à l'autre. Bandeau avec le temps restant, bouton « Arrêter », bilan à la fin ;
-- le compteur **✨ Acquis** ouvre l'annuaire sur l'onglet « Acquis » : les cartes revues 5 fois ou plus dont l'intervalle atteint 3 semaines, avec la date de leur prochain passage ;
+- le compteur **✨ Acquis** ouvre l'annuaire sur l'onglet « Acquis » : les cartes dont la prochaine révision est dans 3 semaines ou plus (même règle que le plan C1), avec la date de leur prochain passage ;
 - **↶** annule la dernière note ; **📊** statistiques ; **📅** planning des révisions à venir ;
   **📖** annuaire de tous les mots, avec filtres par source (vocabulaire, journal, cours) ;
 - **Simulation** : un jour = 3 secondes, pour voir l'algorithme travailler ;
@@ -251,3 +251,11 @@ Le contenu évolue chaque semaine selon ce cycle :
 4. L'appli se met à jour d'elle-même au rechargement suivant.
 
 Le détail technique de ce cycle est dans [PERSONNALISER.md](PERSONNALISER.md), §6.
+
+## Test de niveau d'anglais
+
+Bouton « 📝 Test de niveau » dans le widget C1 (tant qu'aucun test n'a été passé) et lien dans le bilan anglais (js/level-test.js).
+- Vocabulaire : 32 questions, 8 par niveau B1, B2, C1, C2. Grammaire : 24 questions, 6 par niveau. Choix multiples + « Je ne sais pas ».
+- Niveau d'une partie : le plus haut niveau réussi à 75 % ou plus, en montant depuis le B1 sans trou.
+- Oral : trois sujets, une consigne Gemini au format du rapport habituel (THEME « Test de niveau oral »), importée avec « 📥 Importer le rapport ».
+- Résultats dans `level_tests` (sauvegardés avec la progression), avec les erreurs.

@@ -2,7 +2,11 @@
 // Généré par « node tools/genere.js traites » à partir de tools/genere/*.txt : ne pas modifier à la main.
 // js/pending.js s'en sert pour retirer ces mots de « Mots en attente ».
 const GENERE_TRAITES = {
- "es": {},
+ "es": {
+  "Les sceances à la salle": "los entrenos",
+  "Mes sceance sont le matin maintenant": "ahora entreno por las mañanas",
+  "Ventre": "la barriga"
+ },
  "en": {
   "on my dad's side": "! même expression que « on my dad's side, it's more complex » (noté dans l'appli)",
   "share the same grandparents": "! même correction que « we share the same grandma and granddad »",
@@ -30,7 +34,47 @@ const GENERE_TRAITES = {
   "factory": "! déjà dans l'appli (unité 28) : astuce factory / plant / facility / mill / works ajoutée à sa fiche",
   "mill": "! déjà dans l'appli (unité 28) : même astuce ajoutée à sa fiche",
   "THEN I SPOTTED it UNDER the COUCH": "then I spotted it under the couch",
-  "hefty": "! déjà dans l'appli : distinction beefy / hefty ajoutée à sa fiche"
+  "hefty": "! déjà dans l'appli : distinction beefy / hefty ajoutée à sa fiche",
+  "they're getting fed up / they're sick of it": "! même expression que « to get fed up (with) »",
+  "door vault": "vault door",
+  "tucked out": "tuckered out",
+  "spouting": "spout",
+  "they struck each other down": "strike down",
+  "dragged me along the stones": "drag sb over the coals",
+  "ghosted": "ghost",
+  "sauce me out": "suss sb out",
+  "shuddered to think": "shudder to think",
+  "woke up on the dull": "! pas une expression : « on the dull, grey Tuesday » (voir dull)",
+  "hummed": "hum",
+  "he couldn't help noticing": "can't help + -ing",
+  "if it's worth waiting": "! même carte que « to be worth doing something »",
+  "unranked": "! même carte que « my unranked top five »",
+  "DLC fighter": "! même carte que « was added as a DLC fighter »",
+  "to put hours into a game": "! même carte que « I've put over 300 hours into Sonic Generations »",
+  "franchise / IP": "! même carte que « franchise / series »",
+  "pay a rent": "pay rent",
+  "grab off": "grab sth off sth",
+  "locked out on": "locked out of",
+  "Les sceances à la salle": "gym sessions",
+  "Mes sceance sont le matin maintenant": "I work out in the mornings now",
+  "make that conclusion": "draw a conclusion",
+  "an installation for the next 10 years": "lay the groundwork",
+  "I've litteraly become a persona fan": "that trailer is what got me into Persona",
+  "hung out with you": "hang out with sb",
+  "Ventre": "stomach / belly",
+  "ANYTIME I EAT something, say at LUNCH": "! même carte que « Anytime I eat something »",
+  "my gym sessions": "! même règle que « I have three gym sessions a week » (gym sessions est déjà dans l'appli)",
+  "send him a progress pic": "! même carte que « progress pic »",
+  "my vacation is almost starting": "! même carte que « my time off is about to start »",
+  "to have nothing left on my plate": "! même carte que « I don't have much left on my plate »",
+  "trained / onboarded": "! même carte que « she needs to be trained »",
+  "to be trained / to get up to speed": "to get up to speed",
+  "when Rockstar Games ports the game to PC": "! même carte que « to port a game (to PC) »",
+  "the game has been out for a month": "! même règle que « has been out for more than two weeks », déjà dans l'appli",
+  "playing right now on an unofficial port": "on an unofficial port",
+  "hand over the rent": "! déjà dans l'appli (hand over, unité « Phrasal verbs of the week »)"
  },
- "ln": {}
+ "ln": {
+  "landa": "! déjà dans le deck (impératif : landa)"
+ }
 };
