@@ -2604,6 +2604,315 @@ const COURSE_EN = {
           0
         ]
       ]
+    },
+    {
+      "e": "🔗",
+      "t": "Connecteurs & adverbes C1",
+      "s": 1,
+      "g": {
+        "t": "whereas vs while vs although",
+        "tip": "whereas = contraste direct entre deux faits · while = contraste OU simultanéité · although = concession (malgré). Ne pas calquer « alors que » sur while quand l'idée est un contraste pur.",
+        "q": [
+          [
+            "The French portfolio is stable, ___ the Spanish one has slipped this quarter.",
+            [
+              "whereas",
+              "unless",
+              "therefore"
+            ],
+            0,
+            "contraste direct = whereas"
+          ],
+          [
+            "We won't release the funds ___ all supporting documents are received.",
+            [
+              "unless",
+              "whereas",
+              "although"
+            ],
+            0,
+            "condition négative = unless (= if not)"
+          ]
+        ]
+      },
+      "w": [
+        [
+          "whereas",
+          "tandis que, alors que (contraste)",
+          "The French portfolio is stable, whereas the Spanish one has slipped this quarter.",
+          "Le portefeuille français est stable, alors que l'espagnol a décroché ce trimestre.",
+          0
+        ],
+        [
+          "unless",
+          "à moins que, sauf si",
+          "We won't release the funds unless all supporting documents are received.",
+          "Nous ne libérerons pas les fonds à moins que tous les justificatifs soient reçus.",
+          0
+        ],
+        [
+          "therefore",
+          "par conséquent, donc",
+          "The reserve was insufficient — therefore, we adjusted the funding accordingly.",
+          "La réserve était insuffisante — par conséquent, nous avons ajusté le financement en conséquence.",
+          0
+        ],
+        [
+          "hopefully",
+          "avec un peu de chance, espérons que",
+          "Hopefully the bank will approve the new facility by next week.",
+          "Espérons que la banque validera la nouvelle ligne d'ici la semaine prochaine.",
+          0
+        ],
+        [
+          "overall",
+          "globalement, dans l'ensemble",
+          "Overall, the portfolio is performing well despite a few overdue accounts.",
+          "Globalement, le portefeuille se porte bien malgré quelques comptes en retard.",
+          0
+        ],
+        [
+          "roughly",
+          "à peu près, environ",
+          "The outstanding balance is roughly €1.5M across both subsidiaries.",
+          "L'encours s'élève à environ 1,5M€ sur les deux filiales.",
+          0
+        ],
+        [
+          "at this stage",
+          "à ce stade",
+          "At this stage, I can't commit to a firm answer without checking internally.",
+          "À ce stade, je ne peux pas m'engager fermement sans vérifier en interne.",
+          0
+        ],
+        [
+          "no matter what",
+          "quoi qu'il arrive, peu importe",
+          "We need to close this deal before quarter end, no matter what.",
+          "Il faut boucler ce deal avant la fin du trimestre, quoi qu'il arrive.",
+          0
+        ],
+        [
+          "likely / unlikely",
+          "probable / peu probable",
+          "A full reimbursement before month end is unlikely given the current backlog.",
+          "Un remboursement complet avant la clôture est peu probable vu le backlog actuel.",
+          0
+        ],
+        [
+          "for the time being",
+          "pour le moment",
+          "For the time being, we'll keep the credit limit unchanged.",
+          "Pour le moment, nous maintenons l'encours autorisé inchangé.",
+          0
+        ]
+      ]
+    },
+    {
+      "e": "💶",
+      "t": "Finance opérationnelle",
+      "s": 1,
+      "g": {
+        "t": "Cash reconciliation vs cash application",
+        "tip": "cash reconciliation = rapprocher les montants reçus avec les montants attendus (le QUOI) · cash application = imputer le règlement à la bonne facture (le À QUOI). On fait la reconciliation d'abord, puis l'application.",
+        "q": [
+          [
+            "The ___ revealed a small discrepancy that we need to investigate.",
+            [
+              "cash reconciliation",
+              "cash application",
+              "bank charges"
+            ],
+            0,
+            "rapprocher les montants = reconciliation"
+          ],
+          [
+            "___ takes longer when the remittance lacks supporting documents.",
+            [
+              "Cash application",
+              "Cash reconciliation",
+              "Month end"
+            ],
+            0,
+            "imputer le règlement = application"
+          ]
+        ]
+      },
+      "w": [
+        [
+          "cash reconciliation",
+          "rapprochement de trésorerie",
+          "The cash reconciliation revealed a small discrepancy that we need to investigate.",
+          "Le rapprochement de trésorerie a révélé un petit écart à investiguer.",
+          0
+        ],
+        [
+          "cash application",
+          "imputation, lettrage des encaissements",
+          "Cash application takes longer when the remittance lacks supporting documents.",
+          "Le lettrage prend plus de temps quand la remise manque de justificatifs.",
+          0
+        ],
+        [
+          "FX fees",
+          "frais de change",
+          "FX fees on cross-border remittances have eaten into the margin.",
+          "Les frais de change sur les remises transfrontalières ont grignoté la marge.",
+          0
+        ],
+        [
+          "portfolio manager",
+          "gestionnaire de portefeuille",
+          "As portfolio manager, I oversee the key accounts in the Iberian region.",
+          "En tant que gestionnaire de portefeuille, je supervise les grands comptes de la zone ibérique.",
+          0
+        ],
+        [
+          "adjustment",
+          "ajustement, régularisation",
+          "A small adjustment is needed before the books can be closed.",
+          "Un petit ajustement est nécessaire avant de pouvoir clôturer les comptes.",
+          0
+        ],
+        [
+          "guarantee fund",
+          "fonds de garantie",
+          "The guarantee fund covers 10% of the outstanding receivables.",
+          "Le fonds de garantie couvre 10% de l'encours de créances.",
+          0
+        ],
+        [
+          "account statement",
+          "relevé, situation de compte",
+          "I'll send you the latest account statement by end of day.",
+          "Je vous envoie le dernier relevé de compte d'ici la fin de journée.",
+          0
+        ],
+        [
+          "supporting document",
+          "justificatif",
+          "All supporting documents must be uploaded before funding.",
+          "Tous les justificatifs doivent être téléversés avant le financement.",
+          0
+        ],
+        [
+          "bank charges",
+          "frais bancaires",
+          "Bank charges for this quarter are higher than expected.",
+          "Les frais bancaires de ce trimestre sont plus élevés que prévu.",
+          0
+        ],
+        [
+          "month end",
+          "clôture mensuelle, fin de mois",
+          "The team is fully focused on month end this week.",
+          "L'équipe est à fond sur la clôture mensuelle cette semaine.",
+          0
+        ]
+      ]
+    },
+    {
+      "e": "📈",
+      "t": "Verbes & adjectifs stratégiques",
+      "s": 0,
+      "g": {
+        "t": "ensure vs insure vs assure (piège francophone)",
+        "tip": "ensure = s'assurer QUE (action, processus) · insure = assurer (assurance, contrat) · assure = rassurer QUELQU'UN (une personne). Les 3 se ressemblent, les 3 ont des sens différents.",
+        "q": [
+          [
+            "Please ___ that all receivables are properly assigned before the drawdown request.",
+            [
+              "ensure",
+              "insure",
+              "assure"
+            ],
+            0,
+            "s'assurer QUE = ensure"
+          ],
+          [
+            "I ___ you that the figures have been double-checked.",
+            [
+              "assure",
+              "ensure",
+              "insure"
+            ],
+            0,
+            "rassurer quelqu'un = assure"
+          ]
+        ]
+      },
+      "w": [
+        [
+          "stance",
+          "position, prise de position",
+          "The client took a firm stance on the payment terms during the negotiation.",
+          "Le client a adopté une position ferme sur les conditions de paiement lors de la négociation.",
+          0
+        ],
+        [
+          "remain",
+          "rester, demeurer",
+          "Despite the market volatility, our position on the deal remains unchanged.",
+          "Malgré la volatilité du marché, notre position sur le deal reste inchangée.",
+          0
+        ],
+        [
+          "ensure",
+          "s'assurer que, garantir",
+          "Please ensure that all receivables are properly assigned before the drawdown request.",
+          "Veuillez vous assurer que toutes les créances sont correctement cédées avant la demande de tirage.",
+          0
+        ],
+        [
+          "exceed",
+          "dépasser",
+          "The outstanding balance must not exceed the agreed credit limit.",
+          "L'encours ne doit pas dépasser la limite de crédit convenue.",
+          0
+        ],
+        [
+          "settle",
+          "solder, régler (un compte, une facture)",
+          "The client agreed to settle the overdue amount by the end of the week.",
+          "Le client a accepté de solder le montant échu d'ici la fin de semaine.",
+          0
+        ],
+        [
+          "inaccurate",
+          "inexact, incorrect, imprécis",
+          "The figures in the report were inaccurate and had to be revised before sending to the client.",
+          "Les chiffres du rapport étaient inexacts et ont dû être revus avant envoi au client.",
+          0
+        ],
+        [
+          "thoughtful",
+          "attentionné, prévenant / réfléchi",
+          "Thanks for your thoughtful feedback on the proposal — it really helped us refine the approach.",
+          "Merci pour tes retours réfléchis sur la proposition — ça nous a vraiment aidés à affiner l'approche.",
+          0
+        ],
+        [
+          "consistency",
+          "régularité, constance",
+          "Consistency in following up with clients is what builds long-term trust.",
+          "La régularité du suivi client, c'est ce qui bâtit la confiance sur le long terme.",
+          0
+        ],
+        [
+          "core",
+          "central, fondamental, cœur (de)",
+          "Key accounts are at the core of our growth strategy.",
+          "Les grands comptes sont au cœur de notre stratégie de croissance.",
+          0
+        ],
+        [
+          "a raft of",
+          "toute une série de, un ensemble de",
+          "The new regulation introduces a raft of compliance requirements for factoring companies.",
+          "La nouvelle réglementation introduit toute une série d'exigences de conformité pour les sociétés d'affacturage.",
+          0
+        ]
+      ]
     }
   ]
 };
