@@ -2398,6 +2398,212 @@ const COURSE_EN = {
           0
         ]
       ]
+    },
+    {
+      "e": "🏦",
+      "t": "Factoring & finance",
+      "s": 1,
+      "g": {
+        "t": "Outstanding vs overdue vs unpaid",
+        "tip": "outstanding = en cours (pas encore échu) · overdue = échu, en retard · unpaid = impayé (overdue + collections).",
+        "q": [
+          [
+            "Total ___ receivables stand at €12M at month end.",
+            [
+              "outstanding",
+              "overdue",
+              "unpaid"
+            ],
+            0,
+            "en cours = outstanding"
+          ],
+          [
+            "The client has three ___ invoices that need immediate follow-up.",
+            [
+              "overdue",
+              "outstanding",
+              "unpaid"
+            ],
+            0,
+            "en retard = overdue"
+          ]
+        ]
+      },
+      "w": [
+        [
+          "drawdown request",
+          "demande de tirage",
+          "The client submitted a drawdown request for €2M against the assigned receivables.",
+          "Le client a soumis une demande de tirage de 2M€ sur les créances cédées.",
+          0
+        ],
+        [
+          "assignment",
+          "remise / cession de créances",
+          "The assignment of receivables was completed yesterday under the master agreement.",
+          "La cession de créances a été finalisée hier dans le cadre du contrat cadre.",
+          0
+        ],
+        [
+          "remittance",
+          "remise, versement",
+          "The remittance covers all invoices issued in October.",
+          "La remise couvre toutes les factures émises en octobre.",
+          0
+        ],
+        [
+          "funding",
+          "financement",
+          "The funding will be released once the drawdown request is approved.",
+          "Le financement sera débloqué une fois la demande de tirage approuvée.",
+          0
+        ],
+        [
+          "reserve",
+          "réserve, fonds de garantie",
+          "The reserve will be released gradually as invoices are paid.",
+          "La réserve sera libérée progressivement au fur et à mesure des encaissements.",
+          0
+        ],
+        [
+          "outstanding",
+          "encours, en cours (factures)",
+          "Total outstanding receivables stand at €12M at month end.",
+          "L'encours total de créances s'élève à 12M€ en fin de mois.",
+          0
+        ],
+        [
+          "overdue",
+          "échu, en retard",
+          "The client has three overdue invoices that need immediate follow-up.",
+          "Le client a trois factures échues qui nécessitent une relance immédiate.",
+          0
+        ],
+        [
+          "discrepancy",
+          "écart, anomalie",
+          "There's a discrepancy of €4,500 between the account statement and our records.",
+          "Il y a un écart de 4 500€ entre le relevé et nos enregistrements.",
+          0
+        ],
+        [
+          "custody",
+          "conservation (d'actifs), garde",
+          "The assets are held in custody by a third-party bank.",
+          "Les actifs sont conservés par une banque tierce.",
+          0
+        ],
+        [
+          "cash sweep",
+          "balayage automatique de trésorerie",
+          "A daily cash sweep is in place to consolidate funds into the master account.",
+          "Un balayage quotidien est en place pour consolider les fonds sur le compte maître.",
+          0
+        ]
+      ]
+    },
+    {
+      "e": "💬",
+      "t": "Phrasal verbs du bureau",
+      "s": 0,
+      "g": {
+        "t": "reach out TO / follow up WITH / get back TO",
+        "tip": "Trois prépositions à verrouiller : reach out TO sb · follow up WITH sb (ON sth) · get back TO sb. Ne pas calquer « contacter qqn » sans le to.",
+        "q": [
+          [
+            "Feel free to reach out ___ me if you have any questions.",
+            [
+              "to",
+              "with",
+              "at"
+            ],
+            0,
+            "reach out TO sb"
+          ],
+          [
+            "I'll follow up ___ the client if we don't hear back by Friday.",
+            [
+              "with",
+              "to",
+              "on"
+            ],
+            0,
+            "follow up WITH sb"
+          ]
+        ]
+      },
+      "w": [
+        [
+          "reach out to",
+          "contacter, prendre contact avec",
+          "Please feel free to reach out to me if you have any questions.",
+          "N'hésitez pas à me contacter pour toute question.",
+          0
+        ],
+        [
+          "follow up",
+          "faire le suivi, relancer",
+          "I'll follow up with the client if we don't hear back by Friday.",
+          "Je relancerai le client si on n'a pas de retour d'ici vendredi.",
+          0
+        ],
+        [
+          "get back to",
+          "revenir vers (qqn)",
+          "Let me check internally and I'll get back to you by end of day.",
+          "Je vérifie en interne et je reviens vers toi d'ici la fin de journée.",
+          0
+        ],
+        [
+          "bring up",
+          "soulever (un sujet), évoquer",
+          "I'll bring up the credit limit increase during tomorrow's review.",
+          "Je soulèverai la question de l'augmentation d'encours lors de la revue de demain.",
+          0
+        ],
+        [
+          "point out",
+          "faire remarquer, signaler",
+          "I'd like to point out a small inaccuracy in section 3 of the agreement.",
+          "J'aimerais signaler une petite inexactitude dans la section 3 du contrat.",
+          0
+        ],
+        [
+          "sort out",
+          "régler, résoudre",
+          "We need to sort out this discrepancy before month end.",
+          "Il faut régler cet écart avant la clôture mensuelle.",
+          0
+        ],
+        [
+          "go through",
+          "passer en revue, parcourir",
+          "Let's go through the outstanding invoices together before the call with the client.",
+          "Parcourons ensemble les factures en cours avant l'appel avec le client.",
+          0
+        ],
+        [
+          "keep track of",
+          "garder une trace de, suivre",
+          "I keep track of all overdue invoices in a separate spreadsheet.",
+          "Je garde une trace de toutes les factures échues dans un tableur dédié.",
+          0
+        ],
+        [
+          "check internally",
+          "vérifier en interne",
+          "Let me check internally before confirming the new credit limit.",
+          "Je vérifie en interne avant de confirmer le nouvel encours.",
+          0
+        ],
+        [
+          "drag out",
+          "faire traîner, faire durer en longueur",
+          "The client is dragging out the negotiation to get better payment terms.",
+          "Le client fait traîner la négociation pour obtenir de meilleures conditions de paiement.",
+          0
+        ]
+      ]
     }
   ]
 };
